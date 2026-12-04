@@ -1,22 +1,28 @@
 {
   "name": "@caffeine/template-app",
   "type": "module",
+  "workspaces": [
+    "src/frontend"
+  ],
   "engines": {
-    "node": ">=16.0.0",
-    "pnpm": ">=7.0.0",
-    "npm": "please use pnpm"
+    "node": ">=18.0.0"
   },
   "scripts": {
-    "build": "pnpm -r --if-present run build",
-    "typecheck": "pnpm -r --if-present run typecheck",
-    "check": "pnpm -r --if-present run check",
-    "fix": "pnpm -r --if-present run fix",
-    "bindgen": "caffeine-bindgen --did-file ./src/backend/dist/backend.did --out-dir ./src/frontend/src --actor-interface-file --force",
-    "test": "pnpm --dir src/frontend test"
+    "dev": "npm run dev --workspace=src/frontend",
+    "build": "npm run build --workspace=src/frontend",
+    "lint": "npm run typecheck --workspace=src/frontend",
+    "typecheck": "npm run typecheck --workspace=src/frontend",
+    "check": "npm run check --workspace=src/frontend",
+    "fix": "npm run fix --workspace=src/frontend",
+    "test": "npm test --workspace=src/frontend"
   },
   "devDependencies": {
-    "@dfinity/pic": "^0.23.0",
     "@icp-sdk/core": "^5.3.0",
     "sharp": "^0.34.4"
-  }
+  },
+  "trustedDependencies": [
+    "@biomejs/biome",
+    "esbuild",
+    "sharp"
+  ]
 }
