@@ -6,4 +6,5 @@ coverage/
 *.log
 .env*
 !.env.example
-data/
+# Ignore only the root runtime storage directory, NOT src/data/
+/data/
