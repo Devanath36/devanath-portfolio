@@ -1,0 +1,87 @@
+rules_version = '2';
+
+// Firebase Storage Security Rules — deploy once Firebase Storage bucket is enabled in Firebase Console.
+// Structure:
+//   /portfolio/profile/{fileName}               -> portrait, logo, resume (images <= 5 MB or PDF <= 10 MB)
+//   /portfolio/resumes/{fileName}               -> versioned resume PDFs (<= 10 MB)
+//   /portfolio/projects/{projectId}/{fileName}  -> project cover & screenshots (images <= 5 MB)
+//   /portfolio/certificates/{fileName}          -> certificate PDFs (<= 10 MB) & thumbnails (images <= 5 MB)
+//   /portfolio/research/{fileName}              -> research paper PDFs (<= 10 MB) & covers (images <= 5 MB)
+//   /portfolio/achievements/{fileName}          -> achievement supporting docs (PDF <= 10 MB or images <= 5 MB)
+//   /portfolio/experience/{fileName}            -> organization logos (images <= 5 MB) & supporting docs (PDF <= 10 MB)
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Default deny
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'devanathdevanath36@gmail.com';
+    }
+
+    function isValidFileName(name) {
+      return name.size() >= 1 && name.size() <= 160 && name.matches('^[a-zA-Z0-9._\\-]+$');
+    }
+
+    function isValidImage() {
+      return request.resource.size > 0
+        && request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType.matches('^image/(jpeg|png|webp)$');
+    }
+
+    function isValidPdf() {
+      return request.resource.size > 0
+        && request.resource.size <= 10 * 1024 * 1024
+        && request.resource.contentType == 'application/pdf';
+    }
+
+    match /portfolio/profile/{fileName} {
+      allow read: if resource.metadata.published == 'true' || isAdmin();
+      allow create, update: if isAdmin() && isValidFileName(fileName) && (isValidImage() || isValidPdf());
+      allow delete: if isAdmin();
+    }
+
+    match /portfolio/resumes/{fileName} {
+      allow read: if resource.metadata.published == 'true' || isAdmin();
+      allow create, update: if isAdmin() && isValidFileName(fileName) && isValidPdf();
+      allow delete: if isAdmin();
+    }
+
+    match /portfolio/projects/{projectId}/{fileName} {
+      allow read: if resource.metadata.published == 'true' || isAdmin();
+      allow create, update: if isAdmin()
+        && projectId.matches('^[a-zA-Z0-9_\\-]+$')
+        && isValidFileName(fileName)
+        && isValidImage();
+      allow delete: if isAdmin();
+    }
+
+    match /portfolio/certificates/{fileName} {
+      allow read: if resource.metadata.published == 'true' || isAdmin();
+      allow create, update: if isAdmin() && isValidFileName(fileName) && (isValidPdf() || isValidImage());
+      allow delete: if isAdmin();
+    }
+
+    match /portfolio/research/{fileName} {
+      allow read: if resource.metadata.published == 'true' || isAdmin();
+      allow create, update: if isAdmin() && isValidFileName(fileName) && (isValidPdf() || isValidImage());
+      allow delete: if isAdmin();
+    }
+
+    match /portfolio/achievements/{fileName} {
+      allow read: if resource.metadata.published == 'true' || isAdmin();
+      allow create, update: if isAdmin() && isValidFileName(fileName) && (isValidPdf() || isValidImage());
+      allow delete: if isAdmin();
+    }
+
+    match /portfolio/experience/{fileName} {
+      allow read: if resource.metadata.published == 'true' || isAdmin();
+      allow create, update: if isAdmin() && isValidFileName(fileName) && (isValidPdf() || isValidImage());
+      allow delete: if isAdmin();
+    }
+  }
+}

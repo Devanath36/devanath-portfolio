@@ -1,0 +1,6 @@
+{
+  "name": "Personal Portfolio",
+  "description": "A dark minimal personal portfolio featuring projects, experience, skills, certificates, and a private PDF certificate admin interface.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

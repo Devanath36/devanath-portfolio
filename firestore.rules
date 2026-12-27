@@ -1,0 +1,621 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'devanathdevanath36@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidHttpsUrl(val, maxLen) {
+      return val is string && val.size() <= maxLen && (val == '' || val.matches('^https://.*'));
+    }
+
+    function isRequiredHttpsUrl(val, maxLen) {
+      return val is string && val.size() >= 8 && val.size() <= maxLen && val.matches('^https://.*');
+    }
+
+    function isOptString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isOptHttpsUrl(data, key, maxLen) {
+      return !(key in data) || isValidHttpsUrl(data[key], maxLen);
+    }
+
+    function isOptVisibility(data) {
+      return !('visibility' in data) || data.visibility in ['draft', 'published', 'hidden', 'archived'];
+    }
+
+    function isBoundedStringList(val, maxItems) {
+      return val is list && val.size() <= maxItems && (val.size() == 0 || (val[0] is string && val[0].size() <= 500));
+    }
+
+    function isOptBoundedStringList(data, key, maxItems) {
+      return !(key in data) || isBoundedStringList(data[key], maxItems);
+    }
+
+    function isOptChapterList(data) {
+      return !('chapters' in data) || (
+        data.chapters is list
+        && data.chapters.size() <= 20
+        && (
+          data.chapters.size() == 0 || (
+            data.chapters[0] is map
+            && data.chapters[0].keys().hasAll(['title', 'content'])
+            && data.chapters[0].keys().hasOnly(['title', 'content'])
+            && data.chapters[0].title is string && data.chapters[0].title.size() <= 200
+            && data.chapters[0].content is string && data.chapters[0].content.size() <= 2500
+          )
+        )
+      );
+    }
+
+    function hasValidAuditCreate(data) {
+      return data.createdAt == request.time
+        && data.updatedAt == request.time
+        && data.updatedBy == request.auth.uid;
+    }
+
+    function hasValidAuditUpdate(data) {
+      return data.createdAt == existing().createdAt
+        && data.updatedAt == request.time
+        && data.updatedBy == request.auth.uid;
+    }
+
+    // --- Validation Blueprints ---
+    function isValidSiteProfile(data) {
+      return data.keys().hasAll(['fullName', 'brandLabel', 'role', 'published', 'createdAt', 'updatedAt', 'updatedBy'])
+        && data.keys().hasOnly([
+          'fullName', 'brandLabel', 'role', 'location', 'tagline', 'intro',
+          'aboutParagraphs', 'publicEmail', 'portraitUrl', 'portraitStoragePath',
+          'logoUrl', 'resumeUrl', 'published', 'visibility', 'createdAt', 'updatedAt', 'updatedBy'
+        ])
+        && data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 120
+        && data.brandLabel is string && data.brandLabel.size() >= 1 && data.brandLabel.size() <= 80
+        && data.role is string && data.role.size() >= 1 && data.role.size() <= 140
+        && isOptString(data, 'location', 120)
+        && isOptString(data, 'tagline', 240)
+        && isOptString(data, 'intro', 600)
+        && isOptBoundedStringList(data, 'aboutParagraphs', 8)
+        && isOptString(data, 'publicEmail', 160)
+        && isOptHttpsUrl(data, 'portraitUrl', 1000)
+        && isOptString(data, 'portraitStoragePath', 300)
+        && isOptHttpsUrl(data, 'logoUrl', 1000)
+        && isOptHttpsUrl(data, 'resumeUrl', 1000)
+        && data.published is bool
+        && isOptVisibility(data)
+        && data.updatedBy is string && data.updatedBy.size() <= 128;
+    }
+
+    function isValidSiteSettings(data) {
+      return data.keys().hasAll(['siteTitle', 'published', 'createdAt', 'updatedAt', 'updatedBy'])
+        && data.keys().hasOnly([
+          'siteTitle', 'metaDescription', 'copyrightLabel',
+          'showHero', 'showAbout', 'showEducation', 'showWhatIDo', 'showSkills', 'showProjects',
+          'showExperience', 'showCertificates', 'showAchievements', 'showPublications',
+          'showRecommendations', 'showResume', 'showContact',
+          'freelanceEnabled', 'freelanceTitle', 'freelanceDescription', 'freelanceButtonLabel', 'freelanceUrl',
+          'published', 'visibility', 'createdAt', 'updatedAt', 'updatedBy'
+        ])
+        && data.siteTitle is string && data.siteTitle.size() >= 1 && data.siteTitle.size() <= 100
+        && isOptString(data, 'metaDescription', 300)
+        && isOptString(data, 'copyrightLabel', 160)
+        && (!('showHero' in data) || data.showHero is bool)
+        && (!('showAbout' in data) || data.showAbout is bool)
+        && (!('showEducation' in data) || data.showEducation is bool)
+        && (!('showWhatIDo' in data) || data.showWhatIDo is bool)
+        && (!('showSkills' in data) || data.showSkills is bool)
+        && (!('showProjects' in data) || data.showProjects is bool)
+        && (!('showExperience' in data) || data.showExperience is bool)
+        && (!('showCertificates' in data) || data.showCertificates is bool)
+        && (!('showAchievements' in data) || data.showAchievements is bool)
+        && (!('showPublications' in data) || data.showPublications is bool)
+        && (!('showRecommendations' in data) || data.showRecommendations is bool)
+        && (!('showResume' in data) || data.showResume is bool)
+        && (!('showContact' in data) || data.showContact is bool)
+        && (!('freelanceEnabled' in data) || data.freelanceEnabled is bool)
+        && isOptString(data, 'freelanceTitle', 140)
+        && isOptString(data, 'freelanceDescription', 400)
+        && isOptString(data, 'freelanceButtonLabel', 80)
+        && isOptHttpsUrl(data, 'freelanceUrl', 500)
+        && data.published is bool
+        && isOptVisibility(data)
+        && data.updatedBy is string && data.updatedBy.size() <= 128;
+    }
+
+    function isValidSocialLink(data) {
+      return data.keys().hasAll(['label', 'url', 'order', 'published', 'createdAt', 'updatedAt', 'updatedBy'])
+        && data.keys().hasOnly(['label', 'url', 'handle', 'order', 'published', 'visibility', 'createdAt', 'updatedAt', 'updatedBy'])
+        && data.label is string && data.label.size() >= 1 && data.label.size() <= 60
+        && isRequiredHttpsUrl(data.url, 500)
+        && isOptString(data, 'handle', 120)
+        && data.order is number
+        && data.published is bool
+        && isOptVisibility(data)
+        && data.updatedBy is string && data.updatedBy.size() <= 128;
+    }
+
+    function isValidEducation(data) {
+      return data.keys().hasAll(['degree', 'institution', 'period', 'order', 'published', 'createdAt', 'updatedAt', 'updatedBy'])
+        && data.keys().hasOnly([
+          'degree', 'institution', 'department', 'period', 'location',
+          'summary', 'coursework', 'order', 'published', 'visibility', 'createdAt', 'updatedAt', 'updatedBy'
+        ])
+        && data.degree is string && data.degree.size() >= 1 && data.degree.size() <= 160
+        && data.institution is string && data.institution.size() >= 1 && data.institution.size() <= 180
+        && isOptString(data, 'department', 160)
+        && data.period is string && data.period.size() >= 1 && data.period.size() <= 60
+        && isOptString(data, 'location', 120)
+        && isOptString(data, 'summary', 800)
+        && isOptBoundedStringList(data, 'coursework', 20)
+        && data.order is number
+        && data.published is bool
+        && isOptVisibility(data)
+        && data.updatedBy is string && data.updatedBy.size() <= 128;
+    }
+
+    function isValidSkill(data) {
+      return data.keys().hasAll(['name', 'category', 'level', 'order', 'published', 'createdAt', 'updatedAt', 'updatedBy'])
+        && data.keys().hasOnly(['name', 'category', 'level', 'order', 'published', 'visibility', 'createdAt', 'updatedAt', 'updatedBy'])
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+        && data.category in ['Languages', 'Frontend', 'Backend', 'Databases', 'Tools', 'Frameworks', 'AI & ML', 'Design', 'Other']
+        && data.level in ['Core', 'Proficient', 'Familiar']
+        && data.order is number
+        && data.published is bool
+        && isOptVisibility(data)
+        && data.updatedBy is string && data.updatedBy.size() <= 128;
+    }
+
+    function isValidProject(data) {
+      return data.keys().hasAll(['title', 'category', 'summary', 'order', 'published', 'createdAt', 'updatedAt', 'updatedBy'])
+        && data.keys().hasOnly([
+          'title', 'category', 'year', 'role', 'duration', 'summary', 'challenge',
+          'objectives', 'features', 'architecture', 'solution', 'outcomes', 'primaryStack',
+          'liveUrl', 'sourceUrl', 'coverImageUrl', 'coverImageAlt', 'coverStoragePath',
+          'featured', 'status', 'order', 'published', 'visibility', 'createdAt', 'updatedAt', 'updatedBy'
+        ])
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 140
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 60
+        && isOptString(data, 'year', 20)
+        && isOptString(data, 'role', 120)
+        && isOptString(data, 'duration', 80)
+        && data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 600
+        && isOptString(data, 'challenge', 1500)
+        && isOptBoundedStringList(data, 'objectives', 10)
+        && isOptBoundedStringList(data, 'features', 15)
+        && isOptString(data, 'architecture', 1500)
+        && isOptString(data, 'solution', 1500)
+        && isOptBoundedStringList(data, 'outcomes', 10)
+        && isOptBoundedStringList(data, 'primaryStack', 10)
+        && isOptHttpsUrl(data, 'liveUrl', 500)
+        && isOptHttpsUrl(data, 'sourceUrl', 500)
+        && isOptHttpsUrl(data, 'coverImageUrl', 1000)
+        && isOptString(data, 'coverImageAlt', 240)
+        && isOptString(data, 'coverStoragePath', 300)
+        && (!('featured' in data) || data.featured is bool)
+        && (!('status' in data) || data.status in ['Completed', 'In Development', 'Planned', 'Pending Verification'])
+        && data.order is number
+        && data.published is bool
+        && isOptVisibility(data)
+        && data.updatedBy is string && data.updatedBy.size() <= 128;
+    }
+
+    function isValidProjectTechnology(data, projectId) {
+      return data.keys().hasAll(['projectId', 'groupLabel', 'items', 'order', 'published', 'createdAt', 'updatedAt', 'updatedBy'])
+        && data.keys().hasOnly(['projectId', 'groupLabel', 'items', 'order', 'published', 'createdAt', 'updatedAt', 'updatedBy'])
+        && data.projectId == projectId && isValidId(data.projectId)
+        && data.groupLabel is string && data.groupLabel.size() >= 1 && data.groupLabel.size() <= 80
+        && isBoundedStringList(data.items, 20)
+        && data.order is number
+        && data.published is bool
+        && data.updatedBy is string && data.updatedBy.size() <= 128;
+    }
+
+    function isValidProjectImage(data, projectId) {
+      return data.keys().hasAll(['projectId', 'url', 'order', 'published', 'createdAt', 'updatedAt', 'updatedBy'])
+        && data.keys().hasOnly(['projectId', 'url', 'caption', 'alt', 'storagePath', 'order', 'published', 'createdAt', 'updatedAt', 'updatedBy'])
+        && data.projectId == projectId && isValidId(data.projectId)
+        && isRequiredHttpsUrl(data.url, 1000)
+        && isOptString(data, 'caption', 240)
+        && isOptString(data, 'alt', 240)
+        && isOptString(data, 'storagePath', 300)
+        && data.order is number
+        && data.published is bool
+        && data.updatedBy is string && data.updatedBy.size() <= 128;
+    }
+
+    function isValidExperience(data) {
+      return data.keys().hasAll(['organization', 'role', 'period', 'order', 'published', 'createdAt', 'updatedAt', 'updatedBy'])
+        && data.keys().hasOnly([
+          'organization', 'role', 'employmentType', 'period', 'startDate', 'endDate',
+          'location', 'mode', 'status', 'logoUrl', 'logoStoragePath',
+          'summary', 'responsibilities', 'technologies', 'skillsDeveloped', 'achievements',
+          'documentUrl', 'documentStoragePath', 'documentFileName', 'documentType',
+          'order', 'published', 'visibility', 'createdAt', 'updatedAt', 'updatedBy'
+        ])
+        && data.organization is string && data.organization.size() >= 1 && data.organization.size() <= 160
+        && data.role is string && data.role.size() >= 1 && data.role.size() <= 160
+        && (!('employmentType' in data) || data.employmentType in ['Full-Time', 'Part-Time', 'Contract', 'Internship', 'Freelance', 'Volunteer', 'Training'])
+        && data.period is string && data.period.size() >= 1 && data.period.size() <= 80
+        && isOptString(data, 'startDate', 24)
+        && isOptString(data, 'endDate', 24)
+        && isOptString(data, 'location', 120)
+        && (!('mode' in data) || data.mode in ['Online', 'Offline', 'Hybrid', 'Online & Offline', ''])
+        && (!('status' in data) || data.status in ['Completed', 'Ongoing', 'Upcoming', 'Pending Verification', ''])
+        && isOptHttpsUrl(data, 'logoUrl', 1000)
+        && isOptString(data, 'logoStoragePath', 300)
+        && isOptString(data, 'summary', 800)
+        && isOptBoundedStringList(data, 'responsibilities', 12)
+        && isOptBoundedStringList(data, 'technologies', 25)
+        && isOptBoundedStringList(data, 'skillsDeveloped', 20)
+        && isOptBoundedStringList(data, 'achievements', 12)
+        && isOptHttpsUrl(data, 'documentUrl', 1000)
+        && isOptString(data, 'documentStoragePath', 300)
+        && isOptString(data, 'documentFileName', 160)
+        && (!('documentType' in data) || data.documentType in ['pdf', 'image', ''])
+        && data.order is number
+        && data.published is bool
+        && isOptVisibility(data)
+        && data.updatedBy is string && data.updatedBy.size() <= 128;
+    }
+
+    function isValidCertificate(data) {
+      return data.keys().hasAll(['title', 'issuer', 'fileName', 'fileSizeBytes', 'pdfUrl', 'pdfStoragePath', 'order', 'published', 'createdAt', 'updatedAt', 'updatedBy'])
+        && data.keys().hasOnly([
+          'title', 'issuer', 'issueDate', 'credentialId', 'fileName', 'fileSizeBytes',
+          'pdfUrl', 'pdfStoragePath', 'thumbnailUrl', 'order', 'published', 'visibility',
+          'createdAt', 'updatedAt', 'updatedBy'
+        ])
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.issuer is string && data.issuer.size() >= 1 && data.issuer.size() <= 160
+        && (!('issueDate' in data) || (data.issueDate is string && data.issueDate.size() <= 20 && data.issueDate.matches('^\\d{4}(-\\d{2}(-\\d{2})?)?$')))
+        && isOptString(data, 'credentialId', 100)
+        && data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 160
+        && data.fileSizeBytes is number && data.fileSizeBytes > 0 && data.fileSizeBytes <= 10485760
+        && isRequiredHttpsUrl(data.pdfUrl, 1000)
+        && data.pdfStoragePath is string && data.pdfStoragePath.size() >= 1 && data.pdfStoragePath.size() <= 300
+        && isOptHttpsUrl(data, 'thumbnailUrl', 1000)
+        && data.order is number
+        && data.published is bool
+        && isOptVisibility(data)
+        && data.updatedBy is string && data.updatedBy.size() <= 128;
+    }
+
+    function isValidAchievement(data) {
+      return data.keys().hasAll(['title', 'category', 'order', 'published', 'createdAt', 'updatedAt', 'updatedBy'])
+        && data.keys().hasOnly([
+          'title', 'category', 'organization', 'date', 'description', 'proofUrl',
+          'mediaUrl', 'mediaStoragePath', 'mediaType', 'order', 'published', 'visibility',
+          'createdAt', 'updatedAt', 'updatedBy'
+        ])
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.category in ['Award', 'Hackathon', 'Workshop', 'Publication', 'Activity', 'Other']
+        && isOptString(data, 'organization', 160)
+        && isOptString(data, 'date', 40)
+        && isOptString(data, 'description', 1000)
+        && isOptHttpsUrl(data, 'proofUrl', 500)
+        && isOptHttpsUrl(data, 'mediaUrl', 1000)
+        && isOptString(data, 'mediaStoragePath', 300)
+        && (!('mediaType' in data) || data.mediaType in ['image', 'pdf', ''])
+        && data.order is number
+        && data.published is bool
+        && isOptVisibility(data)
+        && data.updatedBy is string && data.updatedBy.size() <= 128;
+    }
+
+    function isValidResearchPaper(data) {
+      return data.keys().hasAll(['title', 'category', 'order', 'published', 'createdAt', 'updatedAt', 'updatedBy'])
+        && data.keys().hasOnly([
+          'title', 'abstract', 'authors', 'publicationInfo', 'category', 'keywords',
+          'publicationDate', 'methodology', 'tableOfContents', 'chapters', 'references',
+          'pdfUrl', 'pdfStoragePath', 'fileName', 'fileSizeBytes',
+          'coverImageUrl', 'coverStoragePath', 'doiOrUrl',
+          'order', 'published', 'visibility', 'createdAt', 'updatedAt', 'updatedBy'
+        ])
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 220
+        && isOptString(data, 'abstract', 3000)
+        && isOptBoundedStringList(data, 'authors', 15)
+        && isOptString(data, 'publicationInfo', 300)
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 80
+        && isOptBoundedStringList(data, 'keywords', 20)
+        && isOptString(data, 'publicationDate', 40)
+        && isOptString(data, 'methodology', 2500)
+        && isOptBoundedStringList(data, 'tableOfContents', 25)
+        && isOptChapterList(data)
+        && isOptBoundedStringList(data, 'references', 40)
+        && isOptHttpsUrl(data, 'pdfUrl', 1000)
+        && isOptString(data, 'pdfStoragePath', 300)
+        && isOptString(data, 'fileName', 160)
+        && (!('fileSizeBytes' in data) || (data.fileSizeBytes is number && data.fileSizeBytes >= 0 && data.fileSizeBytes <= 10485760))
+        && isOptHttpsUrl(data, 'coverImageUrl', 1000)
+        && isOptString(data, 'coverStoragePath', 300)
+        && isOptHttpsUrl(data, 'doiOrUrl', 1000)
+        && data.order is number
+        && data.published is bool
+        && isOptVisibility(data)
+        && data.updatedBy is string && data.updatedBy.size() <= 128;
+    }
+
+    function isValidResumeVersion(data) {
+      return data.keys().hasAll(['label', 'fileName', 'fileSizeBytes', 'pdfUrl', 'pdfStoragePath', 'isActive', 'order', 'published', 'createdAt', 'updatedAt', 'updatedBy'])
+        && data.keys().hasOnly([
+          'label', 'notes', 'fileName', 'fileSizeBytes', 'pdfUrl', 'pdfStoragePath',
+          'isActive', 'order', 'published', 'visibility', 'createdAt', 'updatedAt', 'updatedBy'
+        ])
+        && data.label is string && data.label.size() >= 1 && data.label.size() <= 120
+        && isOptString(data, 'notes', 600)
+        && data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 160
+        && data.fileSizeBytes is number && data.fileSizeBytes > 0 && data.fileSizeBytes <= 10485760
+        && isRequiredHttpsUrl(data.pdfUrl, 1000)
+        && data.pdfStoragePath is string && data.pdfStoragePath.size() >= 1 && data.pdfStoragePath.size() <= 300
+        && data.isActive is bool
+        && data.order is number
+        && data.published is bool
+        && isOptVisibility(data)
+        && data.updatedBy is string && data.updatedBy.size() <= 128;
+    }
+
+    function isValidRecommendation(data) {
+      return data.keys().hasAll(['authorName', 'quote', 'order', 'published', 'createdAt', 'updatedAt', 'updatedBy'])
+        && data.keys().hasOnly(['authorName', 'authorRole', 'organization', 'relationship', 'quote', 'date', 'order', 'published', 'visibility', 'createdAt', 'updatedAt', 'updatedBy'])
+        && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 120
+        && isOptString(data, 'authorRole', 120)
+        && isOptString(data, 'organization', 160)
+        && isOptString(data, 'relationship', 120)
+        && data.quote is string && data.quote.size() >= 1 && data.quote.size() <= 1200
+        && isOptString(data, 'date', 40)
+        && data.order is number
+        && data.published is bool
+        && isOptVisibility(data)
+        && data.updatedBy is string && data.updatedBy.size() <= 128;
+    }
+
+    function isValidWhatIDo(data) {
+      return data.keys().hasAll(['title', 'description', 'order', 'published', 'createdAt', 'updatedAt', 'updatedBy'])
+        && data.keys().hasOnly(['title', 'description', 'capabilities', 'order', 'published', 'visibility', 'createdAt', 'updatedAt', 'updatedBy'])
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 100
+        && data.description is string && data.description.size() >= 1 && data.description.size() <= 600
+        && isOptBoundedStringList(data, 'capabilities', 8)
+        && data.order is number
+        && data.published is bool
+        && isOptVisibility(data)
+        && data.updatedBy is string && data.updatedBy.size() <= 128;
+    }
+
+    // --- Admin Allowlist (Read own entry only; zero client writes) ---
+    match /admins/{uid} {
+      allow get: if isVerified() && isValidId(uid) && request.auth.uid == uid;
+      allow list, create, update, delete: if false;
+    }
+
+    // --- Site Config ---
+    match /siteConfig/profile {
+      allow get: if resource == null || existing().published == true || isAdmin();
+      allow list: if false;
+      allow create: if isSignedIn() && isValidSiteProfile(incoming()) && hasValidAuditCreate(incoming()) && isAdmin();
+      allow update: if isValidSiteProfile(incoming()) && hasValidAuditUpdate(incoming()) && isAdmin()
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'fullName', 'brandLabel', 'role', 'location', 'tagline', 'intro',
+          'aboutParagraphs', 'publicEmail', 'portraitUrl', 'portraitStoragePath',
+          'logoUrl', 'resumeUrl', 'published', 'visibility', 'updatedAt', 'updatedBy'
+        ]);
+      allow delete: if isAdmin();
+    }
+
+    match /siteConfig/settings {
+      allow get: if resource == null || existing().published == true || isAdmin();
+      allow list: if false;
+      allow create: if isSignedIn() && isValidSiteSettings(incoming()) && hasValidAuditCreate(incoming()) && isAdmin();
+      allow update: if isValidSiteSettings(incoming()) && hasValidAuditUpdate(incoming()) && isAdmin()
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'siteTitle', 'metaDescription', 'copyrightLabel',
+          'showHero', 'showAbout', 'showEducation', 'showWhatIDo', 'showSkills', 'showProjects',
+          'showExperience', 'showCertificates', 'showAchievements', 'showPublications',
+          'showRecommendations', 'showResume', 'showContact',
+          'freelanceEnabled', 'freelanceTitle', 'freelanceDescription', 'freelanceButtonLabel', 'freelanceUrl',
+          'published', 'visibility', 'updatedAt', 'updatedBy'
+        ]);
+      allow delete: if isAdmin();
+    }
+
+    // --- Publicly Readable (Only When published == true) / Admin-Managed Collections ---
+    match /socialLinks/{linkId} {
+      allow get: if isValidId(linkId) && (existing().published == true || isAdmin());
+      allow list: if existing().published == true || isAdmin();
+      allow create: if isSignedIn() && isValidId(linkId) && isValidSocialLink(incoming()) && hasValidAuditCreate(incoming()) && isAdmin();
+      allow update: if isValidId(linkId) && isValidSocialLink(incoming()) && hasValidAuditUpdate(incoming()) && isAdmin()
+        && incoming().diff(existing()).affectedKeys().hasOnly(['label', 'url', 'handle', 'order', 'published', 'visibility', 'updatedAt', 'updatedBy']);
+      allow delete: if isValidId(linkId) && isAdmin();
+    }
+
+    match /education/{eduId} {
+      allow get: if isValidId(eduId) && (existing().published == true || isAdmin());
+      allow list: if existing().published == true || isAdmin();
+      allow create: if isSignedIn() && isValidId(eduId) && isValidEducation(incoming()) && hasValidAuditCreate(incoming()) && isAdmin();
+      allow update: if isValidId(eduId) && isValidEducation(incoming()) && hasValidAuditUpdate(incoming()) && isAdmin()
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'degree', 'institution', 'department', 'period', 'location',
+          'summary', 'coursework', 'order', 'published', 'visibility', 'updatedAt', 'updatedBy'
+        ]);
+      allow delete: if isValidId(eduId) && isAdmin();
+    }
+
+    match /skills/{skillId} {
+      allow get: if isValidId(skillId) && (existing().published == true || isAdmin());
+      allow list: if existing().published == true || isAdmin();
+      allow create: if isSignedIn() && isValidId(skillId) && isValidSkill(incoming()) && hasValidAuditCreate(incoming()) && isAdmin();
+      allow update: if isValidId(skillId) && isValidSkill(incoming()) && hasValidAuditUpdate(incoming()) && isAdmin()
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'category', 'level', 'order', 'published', 'visibility', 'updatedAt', 'updatedBy']);
+      allow delete: if isValidId(skillId) && isAdmin();
+    }
+
+    match /projects/{projectId} {
+      allow get: if isValidId(projectId) && (existing().published == true || isAdmin());
+      allow list: if existing().published == true || isAdmin();
+      allow create: if isSignedIn() && isValidId(projectId) && isValidProject(incoming()) && hasValidAuditCreate(incoming()) && isAdmin();
+      allow update: if isValidId(projectId) && isValidProject(incoming()) && hasValidAuditUpdate(incoming()) && isAdmin()
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'category', 'year', 'role', 'duration', 'summary', 'challenge',
+          'objectives', 'features', 'architecture', 'solution', 'outcomes', 'primaryStack',
+          'liveUrl', 'sourceUrl', 'coverImageUrl', 'coverImageAlt', 'coverStoragePath',
+          'featured', 'status', 'order', 'published', 'visibility', 'updatedAt', 'updatedBy'
+        ]);
+      allow delete: if isValidId(projectId) && isAdmin();
+
+      match /technologies/{techId} {
+        allow get: if isValidId(projectId) && isValidId(techId) && (
+          isAdmin() ||
+          (existing().published == true && get(/databases/$(database)/documents/projects/$(projectId)).data.published == true)
+        );
+        allow list: if isValidId(projectId) && (
+          isAdmin() ||
+          (existing().published == true && get(/databases/$(database)/documents/projects/$(projectId)).data.published == true)
+        );
+        allow create: if isSignedIn() && isValidId(projectId) && isValidId(techId)
+          && isValidProjectTechnology(incoming(), projectId) && hasValidAuditCreate(incoming())
+          && isAdmin() && exists(/databases/$(database)/documents/projects/$(projectId));
+        allow update: if isValidId(projectId) && isValidId(techId)
+          && isValidProjectTechnology(incoming(), projectId) && hasValidAuditUpdate(incoming())
+          && incoming().projectId == existing().projectId && isAdmin()
+          && exists(/databases/$(database)/documents/projects/$(projectId))
+          && incoming().diff(existing()).affectedKeys().hasOnly(['groupLabel', 'items', 'order', 'published', 'updatedAt', 'updatedBy']);
+        allow delete: if isValidId(projectId) && isValidId(techId) && isAdmin();
+      }
+
+      match /images/{imageId} {
+        allow get: if isValidId(projectId) && isValidId(imageId) && (
+          isAdmin() ||
+          (existing().published == true && get(/databases/$(database)/documents/projects/$(projectId)).data.published == true)
+        );
+        allow list: if isValidId(projectId) && (
+          isAdmin() ||
+          (existing().published == true && get(/databases/$(database)/documents/projects/$(projectId)).data.published == true)
+        );
+        allow create: if isSignedIn() && isValidId(projectId) && isValidId(imageId)
+          && isValidProjectImage(incoming(), projectId) && hasValidAuditCreate(incoming())
+          && isAdmin() && exists(/databases/$(database)/documents/projects/$(projectId));
+        allow update: if isValidId(projectId) && isValidId(imageId)
+          && isValidProjectImage(incoming(), projectId) && hasValidAuditUpdate(incoming())
+          && incoming().projectId == existing().projectId && isAdmin()
+          && exists(/databases/$(database)/documents/projects/$(projectId))
+          && incoming().diff(existing()).affectedKeys().hasOnly(['url', 'caption', 'alt', 'storagePath', 'order', 'published', 'updatedAt', 'updatedBy']);
+        allow delete: if isValidId(projectId) && isValidId(imageId) && isAdmin();
+      }
+    }
+
+    match /experience/{expId} {
+      allow get: if isValidId(expId) && (existing().published == true || isAdmin());
+      allow list: if existing().published == true || isAdmin();
+      allow create: if isSignedIn() && isValidId(expId) && isValidExperience(incoming()) && hasValidAuditCreate(incoming()) && isAdmin();
+      allow update: if isValidId(expId) && isValidExperience(incoming()) && hasValidAuditUpdate(incoming()) && isAdmin()
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'organization', 'role', 'employmentType', 'period', 'startDate', 'endDate',
+          'location', 'mode', 'status', 'logoUrl', 'logoStoragePath',
+          'summary', 'responsibilities', 'technologies', 'skillsDeveloped', 'achievements',
+          'documentUrl', 'documentStoragePath', 'documentFileName', 'documentType',
+          'order', 'published', 'visibility', 'updatedAt', 'updatedBy'
+        ]);
+      allow delete: if isValidId(expId) && isAdmin();
+    }
+
+    match /certificates/{certId} {
+      allow get: if isValidId(certId) && (existing().published == true || isAdmin());
+      allow list: if existing().published == true || isAdmin();
+      allow create: if isSignedIn() && isValidId(certId) && isValidCertificate(incoming()) && hasValidAuditCreate(incoming()) && isAdmin();
+      allow update: if isValidId(certId) && isValidCertificate(incoming()) && hasValidAuditUpdate(incoming()) && isAdmin()
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'issuer', 'issueDate', 'credentialId', 'fileName', 'fileSizeBytes',
+          'pdfUrl', 'pdfStoragePath', 'thumbnailUrl', 'order', 'published', 'visibility',
+          'updatedAt', 'updatedBy'
+        ]);
+      allow delete: if isValidId(certId) && isAdmin();
+    }
+
+    match /achievements/{achId} {
+      allow get: if isValidId(achId) && (existing().published == true || isAdmin());
+      allow list: if existing().published == true || isAdmin();
+      allow create: if isSignedIn() && isValidId(achId) && isValidAchievement(incoming()) && hasValidAuditCreate(incoming()) && isAdmin();
+      allow update: if isValidId(achId) && isValidAchievement(incoming()) && hasValidAuditUpdate(incoming()) && isAdmin()
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'category', 'organization', 'date', 'description', 'proofUrl',
+          'mediaUrl', 'mediaStoragePath', 'mediaType', 'order', 'published', 'visibility',
+          'updatedAt', 'updatedBy'
+        ]);
+      allow delete: if isValidId(achId) && isAdmin();
+    }
+
+    match /researchPapers/{paperId} {
+      allow get: if isValidId(paperId) && (existing().published == true || isAdmin());
+      allow list: if existing().published == true || isAdmin();
+      allow create: if isSignedIn() && isValidId(paperId) && isValidResearchPaper(incoming()) && hasValidAuditCreate(incoming()) && isAdmin();
+      allow update: if isValidId(paperId) && isValidResearchPaper(incoming()) && hasValidAuditUpdate(incoming()) && isAdmin()
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'abstract', 'authors', 'publicationInfo', 'category', 'keywords',
+          'publicationDate', 'methodology', 'tableOfContents', 'chapters', 'references',
+          'pdfUrl', 'pdfStoragePath', 'fileName', 'fileSizeBytes',
+          'coverImageUrl', 'coverStoragePath', 'doiOrUrl',
+          'order', 'published', 'visibility', 'updatedAt', 'updatedBy'
+        ]);
+      allow delete: if isValidId(paperId) && isAdmin();
+    }
+
+    match /resumes/{resumeId} {
+      allow get: if isValidId(resumeId) && (existing().published == true || isAdmin());
+      allow list: if existing().published == true || isAdmin();
+      allow create: if isSignedIn() && isValidId(resumeId) && isValidResumeVersion(incoming()) && hasValidAuditCreate(incoming()) && isAdmin();
+      allow update: if isValidId(resumeId) && isValidResumeVersion(incoming()) && hasValidAuditUpdate(incoming()) && isAdmin()
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'label', 'notes', 'fileName', 'fileSizeBytes', 'pdfUrl', 'pdfStoragePath',
+          'isActive', 'order', 'published', 'visibility', 'updatedAt', 'updatedBy'
+        ]);
+      allow delete: if isValidId(resumeId) && isAdmin();
+    }
+
+    match /recommendations/{recId} {
+      allow get: if isValidId(recId) && (existing().published == true || isAdmin());
+      allow list: if existing().published == true || isAdmin();
+      allow create: if isSignedIn() && isValidId(recId) && isValidRecommendation(incoming()) && hasValidAuditCreate(incoming()) && isAdmin();
+      allow update: if isValidId(recId) && isValidRecommendation(incoming()) && hasValidAuditUpdate(incoming()) && isAdmin()
+        && incoming().diff(existing()).affectedKeys().hasOnly(['authorName', 'authorRole', 'organization', 'relationship', 'quote', 'date', 'order', 'published', 'visibility', 'updatedAt', 'updatedBy']);
+      allow delete: if isValidId(recId) && isAdmin();
+    }
+
+    match /whatIDo/{itemId} {
+      allow get: if isValidId(itemId) && (existing().published == true || isAdmin());
+      allow list: if existing().published == true || isAdmin();
+      allow create: if isSignedIn() && isValidId(itemId) && isValidWhatIDo(incoming()) && hasValidAuditCreate(incoming()) && isAdmin();
+      allow update: if isValidId(itemId) && isValidWhatIDo(incoming()) && hasValidAuditUpdate(incoming()) && isAdmin()
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'capabilities', 'order', 'published', 'visibility', 'updatedAt', 'updatedBy']);
+      allow delete: if isValidId(itemId) && isAdmin();
+    }
+  }
+}
