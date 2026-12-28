@@ -164,7 +164,7 @@ export function FreelancePopup({settings}: FreelancePopupProps) {
             <div className="relative flex items-start justify-between gap-4">
               <div className="inline-flex items-center gap-2 rounded-full border border-[#D9A0A7]/28 bg-[#310C1C]/75 px-3 py-1">
                 <Sparkles className="h-3.5 w-3.5 text-[#E7B8A8]" aria-hidden="true" />
-                <span className="text-[11px] font-medium tracking-[0.12em] uppercase text-[#E7B8A8]">
+                <span className="text-[12.5px] font-medium tracking-[0.06em] text-[#E7B8A8]">
                   Freelancing Launch
                 </span>
               </div>

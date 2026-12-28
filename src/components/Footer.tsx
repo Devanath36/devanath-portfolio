@@ -1,4 +1,5 @@
 import type {SocialLink} from '../types/portfolio';
+import {BrandLogo} from './BrandLogo';
 
 interface FooterProps {
   copyrightLabel: string;
@@ -9,16 +10,17 @@ export function Footer({copyrightLabel, socialLinks}: FooterProps) {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="border-t border-[#B76E79]/22 bg-[#14050B]/75">
-      <div className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-10 text-xs text-[#B9A9AF] sm:flex-row sm:items-center sm:justify-between md:px-10">
-        <div className="flex flex-col gap-1">
+    <footer className="relative z-10 border-t border-[#B76E79]/24 bg-[#12050B]/80">
+      <div className="mx-auto flex max-w-6xl flex-col gap-5 px-6 py-8 text-[14px] text-[#CBBAC0] sm:flex-row sm:items-center sm:justify-between md:px-10">
+        <div className="flex flex-col gap-2">
           <a
             href="#home"
-            className="font-editorial text-lg font-semibold text-[#F1E5DC] hover:text-[#E7B8A8] transition-colors w-fit"
+            aria-label={`${copyrightLabel} — Back to top`}
+            className="w-fit rounded-full focus-visible:outline-offset-4"
           >
-            {copyrightLabel}
+            <BrandLogo label={copyrightLabel} variant="full" size="md" />
           </a>
-          <p>
+          <p className="text-[13.5px] pl-0.5">
             <span className="font-mono tabular-nums">© {year}</span> {copyrightLabel}
           </p>
         </div>

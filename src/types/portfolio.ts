@@ -40,8 +40,6 @@ export interface SiteSettings {
   showExperience: boolean;
   showCertificates: boolean;
   showAchievements: boolean;
-  showPublications?: boolean;
-  showRecommendations: boolean;
   showResume?: boolean;
   showContact?: boolean;
   freelanceEnabled?: boolean;
@@ -224,7 +222,6 @@ export type AchievementCategory =
   | 'Award'
   | 'Hackathon'
   | 'Workshop'
-  | 'Publication'
   | 'Activity'
   | 'Other';
 
@@ -244,36 +241,6 @@ export interface AchievementItem {
   visibility?: VisibilityStatus;
 }
 
-export interface ResearchChapter {
-  title: string;
-  content: string;
-}
-
-export interface ResearchPaperItem {
-  id: string;
-  title: string;
-  abstract: string;
-  authors: string[];
-  publicationInfo?: string;
-  category: string;
-  keywords?: string[];
-  publicationDate?: string;
-  methodology?: string;
-  tableOfContents?: string[];
-  chapters?: ResearchChapter[];
-  references?: string[];
-  pdfUrl?: string;
-  pdfStoragePath?: string;
-  fileName?: string;
-  fileSizeBytes?: number;
-  coverImageUrl?: string;
-  coverStoragePath?: string;
-  doiOrUrl?: string;
-  order: number;
-  published: boolean;
-  visibility?: VisibilityStatus;
-}
-
 export interface ResumeVersionItem {
   id: string;
   label: string;
@@ -283,19 +250,6 @@ export interface ResumeVersionItem {
   pdfUrl: string;
   pdfStoragePath: string;
   isActive: boolean;
-  order: number;
-  published: boolean;
-  visibility?: VisibilityStatus;
-}
-
-export interface RecommendationItem {
-  id: string;
-  authorName: string;
-  authorRole?: string;
-  organization?: string;
-  relationship?: string;
-  quote: string;
-  date?: string;
   order: number;
   published: boolean;
   visibility?: VisibilityStatus;
@@ -312,9 +266,7 @@ export interface PortfolioSnapshot {
   experience: ExperienceItem[];
   certificates: CertificateItem[];
   achievements: AchievementItem[];
-  researchPapers: ResearchPaperItem[];
   resumes: ResumeVersionItem[];
-  recommendations: RecommendationItem[];
 }
 
 export function resolveVisibility(record: {

@@ -10,7 +10,6 @@ import type {
   PortfolioSnapshot,
   ProfileData,
   ProjectItem,
-  RecommendationItem,
   SiteSettings,
   SkillItem,
   SocialLink,
@@ -57,7 +56,7 @@ export const VERIFIED_PROFILE: ProfileData = {
   publicEmail: '', // Kept private until approved for public display
   portraitUrl: '/assets/aistudio/devanath-portrait_0b51b10a.jpeg',
   logoUrl: '',
-  resumeUrl: '', // No original resume PDF uploaded yet — upload via Admin Portal
+  resumeUrl: '', // No original resume PDF published yet — add a public PDF path under public/ and set resumeUrl here
   published: true,
 };
 
@@ -73,7 +72,6 @@ export const VERIFIED_SETTINGS: SiteSettings = {
   showExperience: true,
   showCertificates: true,
   showAchievements: true,
-  showRecommendations: true,
   showResume: true,
   freelanceEnabled: true,
   freelanceTitle: "I'm Now Available for Freelance Projects!",
@@ -297,7 +295,7 @@ export const VERIFIED_PROJECTS: ProjectItem[] = [
       {
         id: 'shot-1',
         url: projectWorkspaceImg,
-        caption: 'Illustrative visual — upload live project screenshot via Admin Portal.',
+        caption: 'Illustrative visual — live project screenshot pending.',
         alt: 'Minimal dark burgundy workspace visual for ProjeXus',
         order: 1,
         published: true,
@@ -356,7 +354,7 @@ export const VERIFIED_PROJECTS: ProjectItem[] = [
       {
         id: 'shot-1',
         url: projectEditorialImg,
-        caption: 'Illustrative visual — upload live project screenshot via Admin Portal.',
+        caption: 'Illustrative visual — live project screenshot pending.',
         alt: 'Minimal burgundy editorial visual for EduNova AI',
         order: 1,
         published: true,
@@ -418,7 +416,7 @@ export const VERIFIED_PROJECTS: ProjectItem[] = [
       {
         id: 'shot-1',
         url: chennaiRadarImg,
-        caption: 'Illustrative visual — upload live screenshots via Admin Portal.',
+        caption: 'Illustrative visual — live screenshots pending.',
         alt: 'Rose gold transit network concept for Chennai Transport Radar',
         order: 1,
         published: true,
@@ -447,7 +445,7 @@ export const VERIFIED_PROJECTS: ProjectItem[] = [
     features: [],
     architecture: '',
     solution:
-      'Project identity preserved as In Development. Verified repository link, technical documentation, and live screenshots can be attached through the Admin Portal.',
+      'Project identity preserved as In Development. Verified repository link, technical documentation, and live screenshots will be added once available.',
     outcomes: [],
     primaryStack: [],
     coverImageUrl: projectReaImg,
@@ -456,7 +454,7 @@ export const VERIFIED_PROJECTS: ProjectItem[] = [
       {
         id: 'shot-1',
         url: projectReaImg,
-        caption: 'Illustrative visual — upload live project screenshots via Admin Portal.',
+        caption: 'Illustrative visual — live project screenshots pending.',
         alt: 'Smoked burgundy glass and rose gold wireframe structure representing Project 44 – REA',
         order: 1,
         published: true,
@@ -622,9 +620,6 @@ export const VERIFIED_ACHIEVEMENTS: AchievementItem[] = [
   },
 ];
 
-// Recommendations strictly empty until actual attributable records exist.
-export const VERIFIED_RECOMMENDATIONS: RecommendationItem[] = [];
-
 export const INITIAL_VERIFIED_SNAPSHOT: PortfolioSnapshot = {
   profile: VERIFIED_PROFILE,
   settings: VERIFIED_SETTINGS,
@@ -636,9 +631,7 @@ export const INITIAL_VERIFIED_SNAPSHOT: PortfolioSnapshot = {
   experience: VERIFIED_EXPERIENCE.filter((item) => item.published),
   certificates: VERIFIED_CERTIFICATES_DISPLAY,
   achievements: VERIFIED_ACHIEVEMENTS.filter((item) => item.published),
-  researchPapers: [],
   resumes: [],
-  recommendations: VERIFIED_RECOMMENDATIONS,
 };
 
 export function formatFileSize(bytes: number): string {

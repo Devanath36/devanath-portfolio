@@ -1,0 +1,46 @@
+<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="dn-fav-disc" cx="35%" cy="28%" r="74%">
+      <stop offset="0%" stop-color="#4A1429" />
+      <stop offset="56%" stop-color="#220713" />
+      <stop offset="100%" stop-color="#0E060A" />
+    </radialGradient>
+    <linearGradient id="dn-fav-metal" x1="14" y1="16" x2="50" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F8EEE7" />
+      <stop offset="38%" stop-color="#E7B8A8" />
+      <stop offset="76%" stop-color="#C9818C" />
+      <stop offset="100%" stop-color="#A65A66" />
+    </linearGradient>
+    <linearGradient id="dn-fav-ring" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F1E5DC" stop-opacity="0.72" />
+      <stop offset="50%" stop-color="#D9A0A7" stop-opacity="0.54" />
+      <stop offset="100%" stop-color="#641A36" stop-opacity="0.82" />
+    </linearGradient>
+    <linearGradient id="dn-fav-orbit" x1="4" y1="44" x2="60" y2="20" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#B76E79" stop-opacity="0.24" />
+      <stop offset="50%" stop-color="#E7B8A8" stop-opacity="0.95" />
+      <stop offset="85%" stop-color="#F8EEE7" stop-opacity="0.95" />
+      <stop offset="100%" stop-color="#B76E79" stop-opacity="0.28" />
+    </linearGradient>
+  </defs>
+
+  <circle cx="32" cy="32" r="28" fill="url(#dn-fav-disc)" />
+  <circle cx="32" cy="32" r="28" stroke="url(#dn-fav-ring)" stroke-width="2" />
+
+  <ellipse
+    cx="32"
+    cy="32"
+    rx="29"
+    ry="10.2"
+    transform="rotate(-28 32 32)"
+    stroke="url(#dn-fav-orbit)"
+    stroke-width="1.9"
+    stroke-linecap="round"
+  />
+  <circle cx="53.2" cy="20.4" r="2.6" fill="#F8EEE7" />
+
+  <g stroke="url(#dn-fav-metal)" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M16 42.5V21.5H22C27.9 21.5 31.6 25.7 31.6 32C31.6 38.3 27.9 42.5 22 42.5H16Z" />
+    <path d="M35.5 42.5V21.5L48 42.5V21.5" />
+  </g>
+</svg>

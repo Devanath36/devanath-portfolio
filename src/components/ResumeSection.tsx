@@ -26,7 +26,7 @@ function sanitizePdfFilename(rawName: string | undefined, fullName: string): str
 export function ResumeSection({profile, resumes = []}: ResumeSectionProps) {
   const [downloading, setDownloading] = useState(false);
 
-  // Dynamically resolve the single active published PDF from Firestore/Storage (never fabricate one)
+  // Dynamically resolve the active published PDF from portfolio data (never fabricate one)
   const activeResume = resumes.find((r) => r.isActive && r.published && r.pdfUrl?.trim());
   const resolvedResumeUrl = (activeResume?.pdfUrl || profile.resumeUrl || '').trim();
   const isValidPdfUrl = /^https:\/\/.+/i.test(resolvedResumeUrl) || resolvedResumeUrl.startsWith('/');
@@ -71,22 +71,8 @@ export function ResumeSection({profile, resumes = []}: ResumeSectionProps) {
   return (
     <section
       id="resume"
-      className="relative overflow-x-clip px-6 py-24 md:px-10 md:py-32"
+      className="relative overflow-x-clip px-6 py-14 md:px-10 md:py-20"
     >
-      {/* Subtle atmospheric Burgundy + Rose Gold glow */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
-      >
-        <div
-          className="absolute right-[-6%] top-[18%] h-[420px] w-[420px] rounded-full opacity-28 blur-3xl"
-          style={{
-            background:
-              'radial-gradient(circle, rgba(100,26,54,0.7) 0%, rgba(57,13,32,0.24) 54%, transparent 76%)',
-          }}
-        />
-      </div>
-
       <div className="mx-auto max-w-6xl">
         <SectionDivider />
 
@@ -94,14 +80,14 @@ export function ResumeSection({profile, resumes = []}: ResumeSectionProps) {
           <div>
             <div className="flex items-center gap-3">
               <span aria-hidden="true" className="h-px w-8 bg-[#D9A0A7]/70" />
-              <p className="text-xs font-medium tracking-[0.18em] text-[#D9A0A7]">
+              <p className="text-[13.5px] font-medium tracking-[0.14em] text-[#E7B8A8]">
                 Curriculum Vitae
               </p>
             </div>
-            <h2 className="mt-4 font-editorial text-4xl font-semibold tracking-[-0.015em] text-[#F1E5DC] sm:text-5xl">
+            <h2 className="mt-3 font-editorial text-[2.25rem] font-semibold leading-[1.06] tracking-[-0.015em] text-[#F1E5DC] sm:text-[2.9rem] lg:text-[3.5rem]">
               Resume
             </h2>
-            <p className="mt-4 max-w-2xl text-[15px] leading-[1.74] text-[#B9A9AF]">
+            <p className="mt-4 max-w-2xl text-[17px] leading-[1.7] text-[#CBBAC0] sm:text-[18px]">
               View or download the latest official PDF version of my resume with complete academic,
               project, and internship details.
             </p>
@@ -113,18 +99,18 @@ export function ResumeSection({profile, resumes = []}: ResumeSectionProps) {
                 href={resolvedResumeUrl}
                 target="_blank"
                 rel="noreferrer noopener"
-                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-[#B76E79]/48 bg-[#220914]/65 px-5 py-2 text-xs font-medium text-[#F1E5DC] hover:border-[#E7B8A8] hover:bg-[#390D20]/70 transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full border border-[#D9A0A7]/46 bg-[#220914]/65 px-6 py-2.5 text-[14px] font-medium text-[#F1E5DC] hover:border-[#E7B8A8] hover:bg-[#390D20]/75 transition-colors whitespace-nowrap shrink-0"
               >
                 Open Resume PDF
-                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                <ExternalLink className="h-4 w-4" aria-hidden="true" />
               </a>
               <button
                 type="button"
                 onClick={() => void handleDownloadPdf()}
                 disabled={downloading}
-                className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#D9A0A7] via-[#E7B8A8] to-[#B76E79] px-6 py-2 text-xs font-semibold text-[#1A060F] shadow-[0_10px_28px_-10px_rgba(183,110,121,0.55)] hover:brightness-105 disabled:opacity-65 transition-all whitespace-nowrap shrink-0"
+                className="inline-flex min-h-[46px] cursor-pointer items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#D9A0A7] via-[#E7B8A8] to-[#B76E79] px-6 py-2.5 text-[14px] font-semibold text-[#1A060F] shadow-[0_10px_28px_-10px_rgba(183,110,121,0.55)] hover:brightness-105 disabled:opacity-65 transition-all whitespace-nowrap shrink-0"
               >
-                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                <Download className="h-4 w-4" aria-hidden="true" />
                 {downloading ? 'Preparing PDF…' : 'Download Resume PDF'}
               </button>
             </div>
@@ -205,15 +191,15 @@ export function ResumeSection({profile, resumes = []}: ResumeSectionProps) {
             </div>
           </Reveal>
         ) : (
-          <Reveal variant="scale" delayMs={90} className="mt-12">
-            <div className="mx-auto max-w-3xl surface-glass rounded-2xl px-8 py-16 text-center sm:px-12 sm:py-20">
-              <span className="mx-auto inline-flex h-14 w-14 items-center justify-center rounded-2xl border border-[#D9A0A7]/30 bg-gradient-to-br from-[#4D142B]/80 to-[#1E0711]/90 text-[#E7B8A8]">
+          <Reveal variant="scale" delayMs={80} className="mt-10">
+            <div className="mx-auto max-w-3xl surface-glass rounded-2xl px-8 py-12 text-center sm:px-12 sm:py-14">
+              <span className="mx-auto inline-flex h-14 w-14 items-center justify-center rounded-2xl border border-[#D9A0A7]/32 bg-gradient-to-br from-[#4D142B]/80 to-[#1E0711]/90 text-[#E7B8A8]">
                 <FileText className="h-6 w-6" aria-hidden="true" />
               </span>
-              <h3 className="mt-6 font-editorial text-3xl font-semibold text-[#F1E5DC]">
+              <h3 className="mt-5 font-editorial text-[26px] font-semibold text-[#F4EAE3] sm:text-3xl">
                 Resume currently unavailable.
               </h3>
-              <p className="mx-auto mt-3 max-w-md text-sm leading-[1.72] text-[#B9A9AF]">
+              <p className="mx-auto mt-3 max-w-lg text-[16.5px] leading-[1.7] text-[#CBBAC0]">
                 The official PDF resume has not been published yet. Please check back soon or reach
                 out through the Contact section for inquiries.
               </p>

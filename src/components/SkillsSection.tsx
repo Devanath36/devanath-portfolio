@@ -1,36 +1,20 @@
+import {ChevronLeft, ChevronRight} from 'lucide-react';
 import {
-  Blocks,
-  Braces,
-  Brain,
-  Cloud,
-  Code2,
-  Cpu,
-  Database,
-  FileCode2,
-  Flame,
-  GitBranch,
-  Globe,
-  HardDrive,
-  Layers,
-  Layout,
-  Network,
-  Palette,
-  Server,
-  Sparkles,
-  Terminal,
-  Workflow,
-  Wrench,
-  Zap,
-} from 'lucide-react';
-import {useMemo, useState, type ComponentType} from 'react';
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type PointerEvent as ReactPointerEvent,
+} from 'react';
 import type {SkillCategoryName, SkillItem} from '../types/portfolio';
 import {Reveal, SectionDivider, TiltCard} from './MotionPrimitives';
+import {TechLogoIcon} from './TechLogoIcon';
 
 interface SkillsSectionProps {
   skills: SkillItem[];
 }
-
-type IconComponent = ComponentType<{className?: string; 'aria-hidden'?: boolean}>;
 
 const CATEGORY_ORDER: SkillCategoryName[] = [
   'Languages',
@@ -44,292 +28,437 @@ const CATEGORY_ORDER: SkillCategoryName[] = [
   'Other',
 ];
 
-const CATEGORY_DISPLAY: Record<
-  SkillCategoryName,
-  {label: string; shortLabel: string; subtitle: string; icon: IconComponent}
-> = {
-  Languages: {
-    label: 'Programming Languages',
-    shortLabel: 'Languages',
-    subtitle: 'Core languages used across scripts, web interfaces, and server runtimes.',
-    icon: Code2,
-  },
-  Frontend: {
-    label: 'Frontend Development',
-    shortLabel: 'Frontend',
-    subtitle: 'Responsive UI engineering, component architecture, and fast build tooling.',
-    icon: Layout,
-  },
-  Backend: {
-    label: 'Backend Development',
-    shortLabel: 'Backend',
-    subtitle: 'API layers, full-stack server frameworks, and interactive Python web apps.',
-    icon: Server,
-  },
-  Databases: {
-    label: 'Databases & ORM',
-    shortLabel: 'Databases',
-    subtitle: 'Relational, document, embedded, and cloud data persistence systems.',
-    icon: Database,
-  },
-  'AI & ML': {
-    label: 'Artificial Intelligence & Emerging Technologies',
-    shortLabel: 'AI & Emerging',
-    subtitle: 'Generative AI integration, retrieval pipelines, and emerging agent standards.',
-    icon: Brain,
-  },
-  Tools: {
-    label: 'Developer Tools & Platforms',
-    shortLabel: 'Tools',
-    subtitle: 'Version control, editors, prototyping platforms, and cloud deployment.',
-    icon: Wrench,
-  },
-  Frameworks: {
-    label: 'Additional Frameworks',
-    shortLabel: 'Frameworks',
-    subtitle: 'Full-stack routing and application architecture frameworks.',
-    icon: Layers,
-  },
-  Design: {
-    label: 'Design Systems',
-    shortLabel: 'Design',
-    subtitle: 'Visual polish and interface system design.',
-    icon: Palette,
-  },
-  Other: {
-    label: 'Other Technologies',
-    shortLabel: 'Other',
-    subtitle: 'Supporting tools and platforms.',
-    icon: Cpu,
-  },
+const CATEGORY_LABELS: Record<SkillCategoryName, {full: string; short: string}> = {
+  Languages: {full: 'Programming Languages', short: 'Languages'},
+  Frontend: {full: 'Frontend Development', short: 'Frontend'},
+  Backend: {full: 'Backend Development', short: 'Backend'},
+  Databases: {full: 'Database & Storage', short: 'Databases'},
+  'AI & ML': {full: 'AI & Emerging Technologies', short: 'AI & Emerging'},
+  Tools: {full: 'Tools & Platforms', short: 'Tools'},
+  Frameworks: {full: 'Frameworks', short: 'Frameworks'},
+  Design: {full: 'Design Systems', short: 'Design'},
+  Other: {full: 'Other Technologies', short: 'Other'},
 };
-
-function getSkillIcon(name: string, fallback: IconComponent): IconComponent {
-  const n = name.toLowerCase();
-  if (n.includes('python') || n.includes('django') || n.includes('streamlit')) return Terminal;
-  if (n.includes('javascript') || n.includes('typescript')) return Braces;
-  if (n.includes('html') || n.includes('css')) return FileCode2;
-  if (n.includes('react') || n.includes('tanstack')) return Blocks;
-  if (n.includes('vite')) return Zap;
-  if (n.includes('tailwind')) return Palette;
-  if (n.includes('node') || n.includes('express')) return Server;
-  if (n.includes('firebase')) return Flame;
-  if (n.includes('sqlite') || n.includes('sql') || n.includes('postgres')) return HardDrive;
-  if (n.includes('mongo') || n.includes('supabase') || n.includes('prisma')) return Database;
-  if (n.includes('rag') || n.includes('retrieval')) return Network;
-  if (n.includes('protocol') || n.includes('mcp')) return Workflow;
-  if (n.includes('ai') || n.includes('gemini') || n.includes('generative')) return Sparkles;
-  if (n.includes('git')) return GitBranch;
-  if (n.includes('vercel') || n.includes('studio') || n.includes('antigravity')) return Cloud;
-  if (n.includes('code')) return Code2;
-  if (n.includes('web')) return Globe;
-  return fallback;
-}
 
 export function SkillsSection({skills}: SkillsSectionProps) {
   const [selectedCategory, setSelectedCategory] = useState<'All' | SkillCategoryName>('All');
+  const [canPrev, setCanPrev] = useState(false);
+  const [canNext, setCanNext] = useState(false);
+  const [pageIndex, setPageIndex] = useState(0);
+  const [pageCount, setPageCount] = useState(1);
+  const [visibleRange, setVisibleRange] = useState({start: 1, end: 1});
+  const [isDragging, setIsDragging] = useState(false);
+  const [hasEntered, setHasEntered] = useState(false);
 
-  const grouped = useMemo(() => {
-    const map = new Map<SkillCategoryName, SkillItem[]>();
-    for (const skill of skills) {
-      const existing = map.get(skill.category) ?? [];
-      existing.push(skill);
-      map.set(skill.category, existing);
-    }
-    return CATEGORY_ORDER.filter((category) => map.has(category)).map((category) => ({
-      category,
-      meta: CATEGORY_DISPLAY[category],
-      items: (map.get(category) ?? []).sort((a, b) => a.order - b.order),
-    }));
+  const trackRef = useRef<HTMLDivElement>(null);
+  const carouselContainerRef = useRef<HTMLDivElement>(null);
+  const dragStateRef = useRef({active: false, startX: 0, startScrollLeft: 0});
+
+  const categories = useMemo(() => {
+    const present = new Set<SkillCategoryName>(skills.map((s) => s.category));
+    return CATEGORY_ORDER.filter((cat) => present.has(cat));
   }, [skills]);
 
   const activeCategory =
-    selectedCategory === 'All' || grouped.some((g) => g.category === selectedCategory)
-      ? selectedCategory
-      : 'All';
+    selectedCategory === 'All' || categories.includes(selectedCategory) ? selectedCategory : 'All';
 
-  const visibleGroups =
-    activeCategory === 'All'
-      ? grouped
-      : grouped.filter((group) => group.category === activeCategory);
+  const visibleSkills = useMemo(() => {
+    const sorted = [...skills].sort((a, b) => {
+      const catDiff = CATEGORY_ORDER.indexOf(a.category) - CATEGORY_ORDER.indexOf(b.category);
+      if (catDiff !== 0) return catDiff;
+      return a.order - b.order;
+    });
+    if (activeCategory === 'All') return sorted;
+    return sorted.filter((skill) => skill.category === activeCategory);
+  }, [skills, activeCategory]);
+
+  const updateScrollMetrics = useCallback(() => {
+    const el = trackRef.current;
+    if (!el) return;
+    const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
+    const current = el.scrollLeft;
+
+    setCanPrev(current > 4);
+    setCanNext(current < maxScroll - 4);
+
+    const cardWidth = el.firstElementChild?.getBoundingClientRect().width || 280;
+    const gap = 20;
+    const step = cardWidth + gap;
+    const visibleCards = Math.max(1, Math.floor((el.clientWidth + gap) / step));
+    const total = visibleSkills.length;
+    const startIdx = Math.min(total, Math.max(1, Math.round(current / step) + 1));
+    const endIdx = Math.min(total, startIdx + visibleCards - 1);
+    setVisibleRange((prev) =>
+      prev.start === startIdx && prev.end === endIdx ? prev : {start: startIdx, end: endIdx}
+    );
+
+    const pages = Math.max(1, Math.ceil(Math.max(0, el.scrollWidth - 2) / Math.max(1, el.clientWidth)));
+    setPageCount(pages);
+    if (maxScroll <= 4 || pages <= 1) {
+      setPageIndex(0);
+    } else {
+      const ratio = current / maxScroll;
+      setPageIndex(Math.min(pages - 1, Math.round(ratio * (pages - 1))));
+    }
+  }, [visibleSkills.length]);
+
+  // Reset carousel scroll when category filter changes
+  useEffect(() => {
+    const el = trackRef.current;
+    if (el) {
+      el.scrollTo({left: 0, behavior: 'smooth'});
+    }
+    const timer = window.setTimeout(updateScrollMetrics, 60);
+    return () => window.clearTimeout(timer);
+  }, [activeCategory, updateScrollMetrics]);
+
+  useEffect(() => {
+    updateScrollMetrics();
+    const el = trackRef.current;
+    if (!el) return;
+
+    const ro = new ResizeObserver(updateScrollMetrics);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [updateScrollMetrics]);
+
+  // Trigger staggered card entrance once the carousel scrolls into view
+  useEffect(() => {
+    const node = carouselContainerRef.current;
+    if (!node) return;
+    if (
+      typeof window === 'undefined' ||
+      typeof IntersectionObserver === 'undefined' ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      setHasEntered(true);
+      return;
+    }
+
+    const rect = node.getBoundingClientRect();
+    if (rect.top < window.innerHeight * 0.94 && rect.bottom > 0) {
+      setHasEntered(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setHasEntered(true);
+          observer.disconnect();
+        }
+      },
+      {threshold: 0.08, rootMargin: '0px 0px -40px 0px'}
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  const scrollByStep = (direction: -1 | 1) => {
+    const el = trackRef.current;
+    if (!el) return;
+    const amount = Math.max(280, Math.round(el.clientWidth * 0.78));
+    el.scrollBy({left: direction * amount, behavior: 'smooth'});
+  };
+
+  const scrollToPage = (targetPage: number) => {
+    const el = trackRef.current;
+    if (!el) return;
+    const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
+    const ratio = pageCount <= 1 ? 0 : targetPage / (pageCount - 1);
+    el.scrollTo({left: ratio * maxScroll, behavior: 'smooth'});
+  };
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      scrollByStep(1);
+    } else if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      scrollByStep(-1);
+    } else if (event.key === 'Home') {
+      event.preventDefault();
+      trackRef.current?.scrollTo({left: 0, behavior: 'smooth'});
+    } else if (event.key === 'End') {
+      event.preventDefault();
+      if (trackRef.current) {
+        trackRef.current.scrollTo({left: trackRef.current.scrollWidth, behavior: 'smooth'});
+      }
+    }
+  };
+
+  const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (event.pointerType !== 'mouse' || event.button !== 0) return;
+    const el = trackRef.current;
+    if (!el) return;
+    dragStateRef.current = {
+      active: true,
+      startX: event.clientX,
+      startScrollLeft: el.scrollLeft,
+    };
+    setIsDragging(true);
+    el.setPointerCapture(event.pointerId);
+  };
+
+  const handlePointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (!dragStateRef.current.active) return;
+    const el = trackRef.current;
+    if (!el) return;
+    const deltaX = event.clientX - dragStateRef.current.startX;
+    el.scrollLeft = dragStateRef.current.startScrollLeft - deltaX;
+  };
+
+  const endDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (!dragStateRef.current.active) return;
+    dragStateRef.current.active = false;
+    setIsDragging(false);
+    const el = trackRef.current;
+    if (el && el.hasPointerCapture(event.pointerId)) {
+      el.releasePointerCapture(event.pointerId);
+    }
+  };
 
   return (
     <section
       id="skills"
-      className="relative overflow-x-clip px-6 py-24 md:px-10 md:py-32"
+      className="relative overflow-x-clip px-6 py-14 md:px-10 md:py-20"
     >
-      {/* Subtle 3D Atmospheric Burgundy + Rose Gold backdrop glows */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
-      >
-        <div
-          className="absolute left-[12%] top-[16%] h-[420px] w-[420px] rounded-full opacity-30 blur-3xl"
-          style={{
-            background:
-              'radial-gradient(circle, rgba(100,26,54,0.75) 0%, rgba(57,13,32,0.28) 54%, transparent 76%)',
-          }}
-        />
-        <div
-          className="absolute right-[6%] bottom-[12%] h-[380px] w-[380px] rounded-full opacity-22 blur-3xl"
-          style={{
-            background:
-              'radial-gradient(circle, rgba(183,110,121,0.42) 0%, rgba(57,13,32,0.14) 55%, transparent 76%)',
-          }}
-        />
-      </div>
-
       <div className="mx-auto max-w-6xl">
         <SectionDivider />
 
-        <div>
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <Reveal>
             <div className="flex items-center gap-3">
               <span aria-hidden="true" className="h-px w-8 bg-[#D9A0A7]/70" />
-              <p className="text-xs font-medium tracking-[0.18em] text-[#D9A0A7]">Capabilities</p>
+              <p className="text-[13.5px] font-medium tracking-[0.14em] text-[#E7B8A8]">
+                Capabilities
+              </p>
             </div>
-            <h2 className="mt-4 font-editorial text-4xl font-semibold leading-[1.08] tracking-[-0.015em] text-[#F1E5DC] sm:text-5xl">
+            <h2 className="mt-3 font-editorial text-[2.25rem] font-semibold leading-[1.06] tracking-[-0.015em] text-[#F1E5DC] sm:text-[2.9rem] lg:text-[3.5rem]">
               Skills &amp;{' '}
               <span className="italic font-medium text-rose-metallic">Technologies</span>
             </h2>
-            <p className="mt-4 max-w-2xl text-[15px] leading-[1.74] text-[#B9A9AF]">
+            <p className="mt-4 max-w-2xl text-[17px] leading-[1.7] text-[#CBBAC0] sm:text-[18px]">
               Technologies, tools and frameworks I explore and use to build modern applications,
               intelligent solutions and meaningful digital experiences.
             </p>
           </Reveal>
 
-          {grouped.length > 2 && (
-            <Reveal variant="soft" delayMs={80} className="mt-8 w-full max-w-full overflow-hidden">
-              <div className="-mx-1 overflow-x-auto px-1 pb-1 no-scrollbar touch-pan-x">
-                <div
-                  role="tablist"
-                  aria-label="Filter skills by category"
-                  className="inline-flex min-w-max flex-nowrap items-center gap-1.5 rounded-2xl border border-[#B76E79]/26 bg-[#250814]/72 p-1.5"
-                >
-                  <button
-                    role="tab"
-                    type="button"
-                    aria-selected={activeCategory === 'All'}
-                    onClick={() => setSelectedCategory('All')}
-                    className={`inline-flex h-9 cursor-pointer items-center justify-center rounded-xl px-4 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
-                      activeCategory === 'All'
-                        ? 'bg-gradient-to-r from-[#D9A0A7] to-[#B76E79] text-[#1A060F] font-semibold'
-                        : 'text-[#B9A9AF] hover:bg-[#390D20]/60 hover:text-[#F1E5DC]'
-                    }`}
-                  >
-                    All
-                  </button>
-                  {grouped.map((group) => {
-                    const isActive = activeCategory === group.category;
-                    return (
-                      <button
-                        key={group.category}
-                        role="tab"
-                        type="button"
-                        aria-selected={isActive}
-                        onClick={() => setSelectedCategory(group.category)}
-                        className={`inline-flex h-9 cursor-pointer items-center justify-center rounded-xl px-4 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
-                          isActive
-                            ? 'bg-gradient-to-r from-[#D9A0A7] to-[#B76E79] text-[#1A060F] font-semibold'
-                            : 'text-[#B9A9AF] hover:bg-[#390D20]/60 hover:text-[#F1E5DC]'
-                        }`}
-                      >
-                        {group.meta.shortLabel}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
+          {/* Desktop / Tablet Carousel Arrow Controls */}
+          {visibleSkills.length > 1 && (
+            <Reveal variant="soft" delayMs={80} className="flex items-center gap-3 shrink-0">
+              <span className="font-mono text-[13px] tabular-nums text-[#CBBAC0] mr-1">
+                {visibleRange.start}–{visibleRange.end} / {visibleSkills.length}
+              </span>
+              <button
+                type="button"
+                onClick={() => scrollByStep(-1)}
+                disabled={!canPrev}
+                aria-label="Previous skill cards"
+                className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[#D9A0A7]/34 bg-[#250814]/70 text-[#F1E5DC] transition-all duration-200 hover:border-[#E7B8A8] hover:bg-[#390D20]/90 disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:border-[#D9A0A7]/34 disabled:hover:bg-[#250814]/70"
+              >
+                <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollByStep(1)}
+                disabled={!canNext}
+                aria-label="Next skill cards"
+                className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[#D9A0A7]/34 bg-[#250814]/70 text-[#F1E5DC] transition-all duration-200 hover:border-[#E7B8A8] hover:bg-[#390D20]/90 disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:border-[#D9A0A7]/34 disabled:hover:bg-[#250814]/70"
+              >
+                <ChevronRight className="h-5 w-5" aria-hidden="true" />
+              </button>
             </Reveal>
           )}
         </div>
 
-        {visibleGroups.length === 0 ? (
-          <div className="mt-12 surface-glass rounded-2xl p-10 text-center">
-            <p className="text-sm text-[#B9A9AF]">
+        {/* Category Filter Tabs */}
+        {categories.length > 1 && (
+          <Reveal variant="soft" delayMs={100} className="mt-7 w-full max-w-full overflow-hidden">
+            <div className="-mx-1 overflow-x-auto px-1 pb-1 no-scrollbar touch-pan-x">
+              <div
+                role="tablist"
+                aria-label="Filter skills by category"
+                className="inline-flex min-w-max flex-nowrap items-center gap-1.5 rounded-2xl border border-[#B76E79]/28 bg-[#220813]/76 p-1.5"
+              >
+                <button
+                  role="tab"
+                  type="button"
+                  aria-selected={activeCategory === 'All'}
+                  onClick={() => setSelectedCategory('All')}
+                  className={`inline-flex h-10 cursor-pointer items-center justify-center rounded-xl px-4 text-[13.5px] font-medium transition-colors whitespace-nowrap shrink-0 ${
+                    activeCategory === 'All'
+                      ? 'bg-gradient-to-r from-[#D9A0A7] to-[#B76E79] text-[#1A060F] font-semibold'
+                      : 'text-[#CBBAC0] hover:bg-[#390D20]/65 hover:text-[#F1E5DC]'
+                  }`}
+                >
+                  All ({skills.length})
+                </button>
+                {categories.map((cat) => {
+                  const isActive = activeCategory === cat;
+                  const count = skills.filter((s) => s.category === cat).length;
+                  return (
+                    <button
+                      key={cat}
+                      role="tab"
+                      type="button"
+                      aria-selected={isActive}
+                      onClick={() => setSelectedCategory(cat)}
+                      className={`inline-flex h-10 cursor-pointer items-center justify-center rounded-xl px-4 text-[13.5px] font-medium transition-colors whitespace-nowrap shrink-0 ${
+                        isActive
+                          ? 'bg-gradient-to-r from-[#D9A0A7] to-[#B76E79] text-[#1A060F] font-semibold'
+                          : 'text-[#CBBAC0] hover:bg-[#390D20]/65 hover:text-[#F1E5DC]'
+                      }`}
+                    >
+                      {CATEGORY_LABELS[cat].short} ({count})
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </Reveal>
+        )}
+
+        {/* Horizontal Sliding Glass Card Carousel */}
+        {visibleSkills.length === 0 ? (
+          <div className="mt-10 surface-glass rounded-2xl p-10 text-center">
+            <p className="text-[16px] text-[#CBBAC0]">
               No published skills are available right now.
             </p>
           </div>
         ) : (
-          <div
-            className={`mt-14 grid grid-cols-1 gap-6 ${
-              visibleGroups.length === 1
-                ? 'lg:grid-cols-1'
-                : 'md:grid-cols-2 lg:grid-cols-3'
-            }`}
-          >
-            {visibleGroups.map((group, index) => {
-              const CategoryIcon = group.meta.icon;
-              const isWide =
-                visibleGroups.length > 1 &&
-                (group.category === 'AI & ML' || group.items.length >= 6);
+          <div ref={carouselContainerRef} className="relative mt-9">
+            {/* Soft edge fade cues indicating scrollable overflow */}
+            <div
+              aria-hidden="true"
+              className={`pointer-events-none absolute inset-y-0 left-0 z-10 w-8 bg-gradient-to-r from-[#100b10]/70 to-transparent transition-opacity duration-200 sm:w-12 ${
+                canPrev ? 'opacity-100' : 'opacity-0'
+              }`}
+            />
+            <div
+              aria-hidden="true"
+              className={`pointer-events-none absolute inset-y-0 right-0 z-10 w-8 bg-gradient-to-l from-[#100b10]/70 to-transparent transition-opacity duration-200 sm:w-12 ${
+                canNext ? 'opacity-100' : 'opacity-0'
+              }`}
+            />
 
-              return (
-                <Reveal
-                  key={group.category}
-                  variant="scale"
-                  delayMs={index * 65}
-                  className={isWide ? 'md:col-span-2 lg:col-span-2' : ''}
-                >
-                  <TiltCard
-                    maxTilt={2.6}
-                    className="surface-glass group relative flex h-full flex-col overflow-hidden rounded-2xl p-6 sm:p-7 hover:border-[#D9A0A7]/48"
+            <div
+              ref={trackRef}
+              role="region"
+              aria-roledescription="carousel"
+              aria-label="Skills and technologies carousel"
+              tabIndex={0}
+              onScroll={updateScrollMetrics}
+              onKeyDown={handleKeyDown}
+              onPointerDown={handlePointerDown}
+              onPointerMove={handlePointerMove}
+              onPointerUp={endDrag}
+              onPointerCancel={endDrag}
+              onPointerLeave={endDrag}
+              className={`-mx-2 flex gap-5 overflow-x-auto px-2 pb-5 pt-3 no-scrollbar focus-visible:rounded-2xl ${
+                isDragging ? 'cursor-grabbing select-none snap-none' : 'cursor-grab snap-x snap-mandatory scroll-smooth'
+              }`}
+            >
+              {visibleSkills.map((skill, index) => {
+                const catMeta = CATEGORY_LABELS[skill.category];
+                const staggerDelayMs = Math.min(index, 7) * 55;
+                return (
+                  <div
+                    key={`${activeCategory}-${skill.id}`}
+                    style={hasEntered ? {animationDelay: `${staggerDelayMs}ms`} : undefined}
+                    className={`w-[248px] shrink-0 snap-start sm:w-[268px] lg:w-[276px] ${
+                      hasEntered ? 'skill-card-enter' : 'skill-card-pending'
+                    }`}
                   >
-                    {/* Subtle metallic top accent line */}
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-[#E7B8A8]/55 to-transparent opacity-60 transition-opacity duration-300 group-hover:opacity-100"
-                    />
+                    <TiltCard
+                      maxTilt={5.2}
+                      liftPx={4}
+                      scaleHover={1.016}
+                      perspective={900}
+                      borderGlow
+                      disabled={isDragging}
+                      className="surface-glass group h-[222px] rounded-2xl hover:border-[#E7B8A8]/42"
+                      innerClassName="justify-between p-6"
+                    >
+                      {/* Top metallic hairline glow */}
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-[#E7B8A8]/65 to-transparent opacity-50 transition-opacity duration-300 group-hover:opacity-100"
+                      />
 
-                    <div className="flex items-start justify-between gap-4">
-                      <div className="flex items-start gap-3.5">
-                        <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#D9A0A7]/34 bg-gradient-to-br from-[#641A36]/75 to-[#250814]/85 text-[#E7B8A8] shadow-[inset_0_1px_0_rgba(241,229,220,0.18)]">
-                          <CategoryIcon className="h-5 w-5" aria-hidden={true} />
+                      {/* Subtle interior radial rose highlight on hover */}
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                        style={{
+                          background:
+                            'radial-gradient(circle, rgba(217,160,167,0.22) 0%, transparent 70%)',
+                        }}
+                      />
+
+                      {/* Glowing technology badge + index */}
+                      <div className="relative flex items-start justify-between gap-4">
+                        <span className="skill-badge-wrap">
+                          <span aria-hidden="true" className="skill-badge-aura" />
+                          <span className="skill-badge-box">
+                            <span aria-hidden="true" className="skill-badge-sheen" />
+                            <TechLogoIcon
+                              name={skill.name}
+                              category={skill.category}
+                              className="skill-badge-icon h-6.5 w-6.5"
+                            />
+                          </span>
                         </span>
-                        <div>
-                          <h3 className="font-editorial text-2xl font-semibold leading-snug text-[#F1E5DC]">
-                            {group.meta.label}
-                          </h3>
-                          <p className="mt-1 text-xs leading-relaxed text-[#B9A9AF]">
-                            {group.meta.subtitle}
-                          </p>
-                        </div>
+                        <span className="font-mono text-[13px] tabular-nums tracking-[0.08em] text-[#D9A0A7]/70 transition-colors duration-200 group-hover:text-[#E7B8A8]">
+                          {String(index + 1).padStart(2, '0')}
+                        </span>
                       </div>
 
-                      <span className="font-mono text-xs tabular-nums tracking-[0.12em] text-[#D9A0A7]/70 shrink-0">
-                        {String(index + 1).padStart(2, '0')}
-                      </span>
-                    </div>
+                      {/* Skill name + clean unboxed category */}
+                      <div className="relative">
+                        <p className="text-[13px] font-medium tracking-[0.03em] text-[#D9A0A7] transition-colors duration-200 group-hover:text-[#E7B8A8]">
+                          {catMeta.full}
+                        </p>
+                        <h3 className="mt-1.5 font-editorial text-[23px] font-semibold leading-[1.15] text-[#F4EAE3] transition-colors duration-200 group-hover:text-[#FBF4EE]">
+                          {skill.name}
+                        </h3>
+                      </div>
+                    </TiltCard>
+                  </div>
+                );
+              })}
+            </div>
 
-                    {/* Clean icon-backed technology grid (no progress bars, no fake percentages) */}
-                    <ul
-                      className={`mt-7 grid gap-2.5 border-t border-[#B76E79]/18 pt-5 ${
-                        isWide || visibleGroups.length === 1
-                          ? 'grid-cols-1 sm:grid-cols-2'
-                          : 'grid-cols-1'
-                      }`}
-                    >
-                      {group.items.map((skill) => {
-                        const ItemIcon = getSkillIcon(skill.name, CategoryIcon);
-                        return (
-                          <li
-                            key={skill.id}
-                            className="flex items-center gap-3 rounded-xl border border-[#B76E79]/16 bg-[#1C060F]/65 px-3.5 py-2.5 transition-colors duration-200 hover:border-[#D9A0A7]/40 hover:bg-[#390D20]/45"
-                          >
-                            <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#B76E79]/24 bg-[#2D0A18]/80 text-[#E7B8A8]">
-                              <ItemIcon className="h-3.5 w-3.5" aria-hidden={true} />
-                            </span>
-                            <span className="min-w-0 flex-1 text-sm font-medium leading-snug text-[#F1E5DC]/94">
-                              {skill.name}
-                            </span>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  </TiltCard>
-                </Reveal>
-              );
-            })}
+            {/* Pagination Indicators & Swipe Hint */}
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
+              {pageCount > 1 ? (
+                <div className="flex items-center gap-2" role="group" aria-label="Carousel pagination">
+                  {Array.from({length: pageCount}).map((_, idx) => {
+                    const active = idx === pageIndex;
+                    return (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => scrollToPage(idx)}
+                        aria-label={`Go to skills page ${idx + 1}`}
+                        aria-current={active ? 'true' : undefined}
+                        className={`h-2 cursor-pointer rounded-full transition-all duration-300 ${
+                          active
+                            ? 'w-8 bg-gradient-to-r from-[#D9A0A7] to-[#E7B8A8]'
+                            : 'w-2 bg-[#B76E79]/35 hover:bg-[#D9A0A7]/65'
+                        }`}
+                      />
+                    );
+                  })}
+                </div>
+              ) : (
+                <span />
+              )}
+
+              <p className="text-[13px] text-[#CBBAC0]">
+                Drag, swipe, or use arrow keys to explore
+              </p>
+            </div>
           </div>
         )}
       </div>

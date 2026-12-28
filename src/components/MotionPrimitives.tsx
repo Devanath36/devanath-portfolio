@@ -109,7 +109,7 @@ interface SectionDividerProps {
   className?: string;
 }
 
-export function SectionDivider({className = 'mb-20'}: SectionDividerProps) {
+export function SectionDivider({className = 'mb-10 md:mb-12'}: SectionDividerProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
 
@@ -131,50 +131,260 @@ export function SectionDivider({className = 'mb-20'}: SectionDividerProps) {
 interface TiltCardProps {
   children: ReactNode;
   className?: string;
+  innerClassName?: string;
   maxTilt?: number;
+  liftPx?: number;
+  scaleHover?: number;
+  perspective?: number;
+  borderGlow?: boolean;
+  disabled?: boolean;
   onClick?: () => void;
 }
 
-export function TiltCard({children, className = '', maxTilt = 3.5, onClick}: TiltCardProps) {
+interface TiltPhysicsState {
+  hovering: boolean;
+  rafId: number;
+  lastTime: number;
+  targetRotX: number;
+  targetRotY: number;
+  currentRotX: number;
+  currentRotY: number;
+  targetLift: number;
+  currentLift: number;
+  targetScale: number;
+  currentScale: number;
+  targetPx: number;
+  targetPy: number;
+  currentPx: number;
+  currentPy: number;
+  width: number;
+  height: number;
+}
+
+export function TiltCard({
+  children,
+  className = '',
+  innerClassName = '',
+  maxTilt = 3.5,
+  liftPx = 3,
+  scaleHover = 1.008,
+  perspective = 960,
+  borderGlow = false,
+  disabled = false,
+  onClick,
+}: TiltCardProps) {
   const cardRef = useRef<HTMLDivElement>(null);
   const sheenRef = useRef<HTMLDivElement>(null);
+  const stateRef = useRef<TiltPhysicsState>({
+    hovering: false,
+    rafId: 0,
+    lastTime: 0,
+    targetRotX: 0,
+    targetRotY: 0,
+    currentRotX: 0,
+    currentRotY: 0,
+    targetLift: 0,
+    currentLift: 0,
+    targetScale: 1,
+    currentScale: 1,
+    targetPx: 0,
+    targetPy: 0,
+    currentPx: 0,
+    currentPy: 0,
+    width: 1,
+    height: 1,
+  });
+
+  const canUseFinePointer = () => {
+    if (typeof window === 'undefined') return false;
+    return window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  };
 
   const canTilt = () => {
     if (typeof window === 'undefined') return false;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
-    return window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    return canUseFinePointer();
   };
 
-  const handlePointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+  const startLoop = () => {
+    const s = stateRef.current;
+    if (s.rafId) return;
+    s.lastTime = performance.now();
+    cardRef.current?.classList.add('is-tilting');
+
+    const step = (now: number) => {
+      const el = cardRef.current;
+      if (!el) {
+        s.rafId = 0;
+        return;
+      }
+
+      const dt = Math.min(Math.max((now - s.lastTime) / 1000, 0.001), 0.05);
+      s.lastTime = now;
+
+      // Frame-rate independent exponential smoothing:
+      // responsive follow while hovering, velvety settle when returning to rest
+      const tiltEase = 1 - Math.exp(-(s.hovering ? 12.5 : 7.2) * dt);
+      const glowEase = 1 - Math.exp(-16 * dt);
+
+      s.currentRotX += (s.targetRotX - s.currentRotX) * tiltEase;
+      s.currentRotY += (s.targetRotY - s.currentRotY) * tiltEase;
+      s.currentLift += (s.targetLift - s.currentLift) * tiltEase;
+      s.currentScale += (s.targetScale - s.currentScale) * tiltEase;
+      s.currentPx += (s.targetPx - s.currentPx) * glowEase;
+      s.currentPy += (s.targetPy - s.currentPy) * glowEase;
+
+      el.style.transform = `perspective(${perspective}px) rotateX(${s.currentRotX.toFixed(3)}deg) rotateY(${s.currentRotY.toFixed(3)}deg) translate3d(0, ${s.currentLift.toFixed(2)}px, 0) scale3d(${s.currentScale.toFixed(4)}, ${s.currentScale.toFixed(4)}, 1)`;
+
+      if (borderGlow) {
+        el.style.setProperty('--glow-x', `${s.currentPx.toFixed(1)}px`);
+        el.style.setProperty('--glow-y', `${s.currentPy.toFixed(1)}px`);
+      }
+
+      if (sheenRef.current) {
+        sheenRef.current.style.background = borderGlow
+          ? `radial-gradient(460px circle at ${s.currentPx.toFixed(1)}px ${s.currentPy.toFixed(1)}px, rgba(231, 184, 168, 0.15), rgba(183, 110, 121, 0.06) 38%, transparent 65%)`
+          : `radial-gradient(380px circle at ${s.currentPx.toFixed(1)}px ${s.currentPy.toFixed(1)}px, rgba(241, 229, 220, 0.13), rgba(217, 160, 167, 0.06) 36%, transparent 62%)`;
+      }
+
+      const settled =
+        Math.abs(s.targetRotX - s.currentRotX) < 0.008 &&
+        Math.abs(s.targetRotY - s.currentRotY) < 0.008 &&
+        Math.abs(s.targetLift - s.currentLift) < 0.02 &&
+        Math.abs(s.targetScale - s.currentScale) < 0.0004 &&
+        Math.abs(s.targetPx - s.currentPx) < 0.25 &&
+        Math.abs(s.targetPy - s.currentPy) < 0.25;
+
+      if (settled) {
+        s.currentRotX = s.targetRotX;
+        s.currentRotY = s.targetRotY;
+        s.currentLift = s.targetLift;
+        s.currentScale = s.targetScale;
+        s.currentPx = s.targetPx;
+        s.currentPy = s.targetPy;
+        if (!s.hovering) {
+          el.style.transform = '';
+          el.classList.remove('is-tilting');
+        }
+        s.rafId = 0;
+        return;
+      }
+
+      s.rafId = window.requestAnimationFrame(step);
+    };
+
+    s.rafId = window.requestAnimationFrame(step);
+  };
+
+  // Smoothly return cards to flat when interaction is disabled (e.g. during carousel drag)
+  useEffect(() => {
+    if (!disabled) return;
+    const s = stateRef.current;
+    s.hovering = false;
+    s.targetRotX = 0;
+    s.targetRotY = 0;
+    s.targetLift = 0;
+    s.targetScale = 1;
+    if (s.rafId || s.currentRotX !== 0 || s.currentRotY !== 0 || s.currentLift !== 0) {
+      startLoop();
+    }
+  }, [disabled]);
+
+  useEffect(() => {
+    const s = stateRef.current;
+    return () => {
+      if (s.rafId) {
+        window.cancelAnimationFrame(s.rafId);
+        s.rafId = 0;
+      }
+    };
+  }, []);
+
+  const updateTargets = (event: ReactPointerEvent<HTMLDivElement>, snapGlow: boolean) => {
     const el = cardRef.current;
-    if (!el || !canTilt()) return;
+    if (!el || disabled || !canUseFinePointer()) return;
     const rect = el.getBoundingClientRect();
-    const x = (event.clientX - rect.left) / rect.width;
-    const y = (event.clientY - rect.top) / rect.height;
-    const rotateY = (x - 0.5) * maxTilt * 2;
-    const rotateX = (0.5 - y) * maxTilt * 2;
-    el.style.transform = `perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translate3d(0, -2px, 0)`;
-    if (sheenRef.current) {
-      sheenRef.current.style.background = `radial-gradient(420px circle at ${(x * 100).toFixed(1)}% ${(y * 100).toFixed(1)}%, rgba(231, 184, 168, 0.12), transparent 55%)`;
+    if (rect.width === 0 || rect.height === 0) return;
+
+    const px = event.clientX - rect.left;
+    const py = event.clientY - rect.top;
+    const nx = Math.max(-0.5, Math.min(0.5, px / rect.width - 0.5));
+    const ny = Math.max(-0.5, Math.min(0.5, py / rect.height - 0.5));
+
+    const s = stateRef.current;
+    s.width = rect.width;
+    s.height = rect.height;
+    s.hovering = true;
+    s.targetPx = px;
+    s.targetPy = py;
+
+    if (snapGlow) {
+      s.currentPx = px;
+      s.currentPy = py;
+      if (borderGlow) {
+        el.style.setProperty('--glow-x', `${px.toFixed(1)}px`);
+        el.style.setProperty('--glow-y', `${py.toFixed(1)}px`);
+      }
+    }
+
+    if (canTilt()) {
+      // Softly curve the edge deflection so corners feel poised and fluid
+      const easeX = nx * 2;
+      const easeY = ny * 2;
+      s.targetRotY = easeX * maxTilt;
+      s.targetRotX = -easeY * maxTilt;
+      s.targetLift = -liftPx;
+      s.targetScale = scaleHover;
+      startLoop();
+    } else if (sheenRef.current) {
+      sheenRef.current.style.background = `radial-gradient(380px circle at ${px.toFixed(1)}px ${py.toFixed(1)}px, rgba(231, 184, 168, 0.12), transparent 60%)`;
     }
   };
 
+  const handlePointerEnter = (event: ReactPointerEvent<HTMLDivElement>) => {
+    updateTargets(event, true);
+  };
+
+  const handlePointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    updateTargets(event, false);
+  };
+
   const handlePointerLeave = () => {
-    const el = cardRef.current;
-    if (!el) return;
-    el.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) translate3d(0, 0, 0)';
+    const s = stateRef.current;
+    s.hovering = false;
+    s.targetRotX = 0;
+    s.targetRotY = 0;
+    s.targetLift = 0;
+    s.targetScale = 1;
+    if (canTilt()) {
+      startLoop();
+    }
   };
 
   return (
     <div
       ref={cardRef}
       onClick={onClick}
+      onPointerEnter={handlePointerEnter}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      className={`tilt-card ${className}`}
+      className={`tilt-card ${borderGlow ? 'tilt-card-glow' : ''} ${className}`}
     >
-      <div ref={sheenRef} aria-hidden="true" className="tilt-card-sheen" />
-      {children}
+      {borderGlow ? (
+        <>
+          <div aria-hidden="true" className="tilt-card-border-halo" />
+          <div className={`relative z-10 flex h-full flex-col overflow-hidden rounded-[inherit] ${innerClassName}`}>
+            <div ref={sheenRef} aria-hidden="true" className="tilt-card-sheen" />
+            {children}
+          </div>
+          <div aria-hidden="true" className="tilt-card-border-glow" />
+        </>
+      ) : (
+        <>
+          <div ref={sheenRef} aria-hidden="true" className="tilt-card-sheen" />
+          {children}
+        </>
+      )}
     </div>
   );
 }

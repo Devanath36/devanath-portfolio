@@ -216,7 +216,7 @@ export function ProjectDetailModal({project, onClose}: ProjectDetailModalProps) 
                             className="h-full w-full object-cover"
                           />
                         ) : (
-                          <span className="flex h-full w-full items-center justify-center bg-[#250814] font-mono text-[10px] text-[#D9A0A7]">
+                          <span className="flex h-full w-full items-center justify-center bg-[#250814] font-mono text-xs text-[#E7B8A8]">
                             {index + 1}
                           </span>
                         )}

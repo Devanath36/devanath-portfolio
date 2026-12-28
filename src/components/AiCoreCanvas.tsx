@@ -142,7 +142,7 @@ export function AiCoreCanvas({className = ''}: AiCoreCanvasProps) {
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2('#190710', 0.06);
+    scene.fog = new THREE.FogExp2('#100b10', 0.048);
 
     const camera = new THREE.PerspectiveCamera(37, width / height, 0.1, 60);
     camera.position.set(0, 0.15, 7.9);
@@ -457,15 +457,15 @@ export function AiCoreCanvas({className = ''}: AiCoreCanvasProps) {
     pulseRing.rotation.x = Math.PI * 0.42;
     assembly.add(pulseRing);
 
-    // 7. Subtle Atmospheric Champagne/Rose Gold Dust Particles
-    const particleCount = 140;
+    // 7. Subtle Atmospheric Champagne/Rose Gold Dust Particles synchronized with global backdrop
+    const particleCount = isCoarsePointer ? 120 : 190;
     const particleCoords = new Float32Array(particleCount * 3);
     for (let i = 0; i < particleCount; i++) {
-      const r = 2.9 + Math.random() * 3.4;
+      const r = 2.7 + Math.random() * 4.1;
       const theta = Math.random() * Math.PI * 2;
       const phi = Math.acos(2 * Math.random() - 1);
       particleCoords[i * 3] = r * Math.sin(phi) * Math.cos(theta);
-      particleCoords[i * 3 + 1] = r * Math.cos(phi) * 0.85;
+      particleCoords[i * 3 + 1] = r * Math.cos(phi) * 0.9;
       particleCoords[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
     }
     const particleGeo = trackGeo(new THREE.BufferGeometry());
@@ -475,9 +475,9 @@ export function AiCoreCanvas({className = ''}: AiCoreCanvasProps) {
     const particleMat = trackMat(
       new THREE.PointsMaterial({
         map: particleTex,
-        size: 0.085,
+        size: 0.095,
         transparent: true,
-        opacity: 0.55,
+        opacity: 0.62,
         depthWrite: false,
         blending: THREE.AdditiveBlending,
         color: '#e7b8a8',
@@ -766,7 +766,8 @@ export function AiCoreCanvas({className = ''}: AiCoreCanvasProps) {
         ringInnerGroup.rotation.y += delta * 0.32 * speedBoost;
 
         neuralGroup.rotation.y += delta * 0.08 * speedBoost;
-        particles.rotation.y -= delta * 0.03;
+        particles.rotation.y -= delta * 0.036;
+        particles.rotation.x = Math.sin(elapsed * 0.18) * 0.08;
       }
 
       // Combine user drag-orbit + subtle damped window parallax

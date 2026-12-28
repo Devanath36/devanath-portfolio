@@ -1,6 +1,7 @@
 import {Menu, X} from 'lucide-react';
 import {useEffect, useMemo, useState} from 'react';
 import type {SiteSettings} from '../types/portfolio';
+import {BrandLogo} from './BrandLogo';
 
 export interface NavVisibility {
   hasWhatIDo: boolean;
@@ -10,8 +11,6 @@ export interface NavVisibility {
   hasEducation: boolean;
   hasCertificates: boolean;
   hasAchievements: boolean;
-  hasPublications: boolean;
-  hasRecommendations: boolean;
 }
 
 interface NavbarProps {
@@ -32,7 +31,7 @@ export function Navbar({brandLabel, settings, visibility}: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
   const [activeId, setActiveId] = useState<string>('home');
 
-  // Exact 12 inline navigation items + prominent Contact Me button (13 total, no More dropdown on desktop)
+  // 10 inline navigation items + prominent Contact Me button (11 total)
   const navLinks = useMemo<NavLinkItem[]>(
     () => [
       {id: 'home', label: 'Home', href: '#home', sectionRendered: settings.showHero !== false},
@@ -78,18 +77,6 @@ export function Navbar({brandLabel, settings, visibility}: NavbarProps) {
         label: 'Achievements',
         href: '#achievements',
         sectionRendered: settings.showAchievements && visibility.hasAchievements,
-      },
-      {
-        id: 'publications',
-        label: 'Research',
-        href: '#publications',
-        sectionRendered: settings.showPublications !== false && visibility.hasPublications,
-      },
-      {
-        id: 'recommendations',
-        label: 'Recommendations',
-        href: '#recommendations',
-        sectionRendered: settings.showRecommendations && visibility.hasRecommendations,
       },
       {
         id: 'resume',
@@ -149,26 +136,32 @@ export function Navbar({brandLabel, settings, visibility}: NavbarProps) {
   }, []);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-40 px-3 pt-3 sm:px-5 md:pt-4 pointer-events-none">
+    <header className="fixed inset-x-0 top-0 z-40 px-3 pt-2.5 sm:px-5 md:pt-3 pointer-events-none">
       <div
         className={`pointer-events-auto mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-3 rounded-full px-4 sm:px-5 xl:px-6 transition-all duration-300 ${
           scrolled || menuOpen
-            ? 'bg-[#1D0711]/94 border border-[#B76E79]/38 shadow-[0_12px_40px_-12px_rgba(0,0,0,0.68)]'
-            : 'bg-[#16060D]/76 border border-[#B76E79]/22'
+            ? 'bg-[#1D0711]/95 border border-[#D9A0A7]/36 shadow-[0_14px_42px_-12px_rgba(0,0,0,0.72)]'
+            : 'bg-[#16060D]/80 border border-[#B76E79]/26'
         }`}
       >
-        {/* Zone 1: Brand Wordmark */}
+        {/* Zone 1: Custom DN Monogram Brand Identity (compact variant on mobile) */}
         <a
           href="#home"
-          className="font-editorial text-lg font-semibold tracking-[0.02em] text-[#F1E5DC] hover:text-[#E7B8A8] transition-colors whitespace-nowrap shrink-0 xl:text-[19px]"
+          aria-label={`${brandLabel} — Home`}
+          className="inline-flex items-center rounded-full py-0.5 pr-1 focus-visible:outline-offset-4 whitespace-nowrap shrink-0"
         >
-          {brandLabel}
+          <span className="hidden sm:inline-flex">
+            <BrandLogo label={brandLabel} variant="full" size="md" />
+          </span>
+          <span className="inline-flex sm:hidden">
+            <BrandLogo label={brandLabel} variant="compact" size="sm" />
+          </span>
         </a>
 
-        {/* Zone 2: ALL 12 section links in one single horizontal row on xl+ desktop (zero More dropdown) */}
+        {/* Zone 2: 10 section links in one single horizontal row on xl+ desktop */}
         <nav
           aria-label="Primary navigation"
-          className="hidden xl:flex min-w-0 flex-1 items-center justify-center gap-2.5 2xl:gap-4"
+          className="hidden xl:flex min-w-0 flex-1 items-center justify-center gap-3.5 2xl:gap-5"
         >
           {navLinks.map((link) => {
             const isActive = activeId === link.id;
@@ -188,18 +181,18 @@ export function Navbar({brandLabel, settings, visibility}: NavbarProps) {
                 }
                 aria-current={isActive ? 'true' : undefined}
                 aria-disabled={!link.sectionRendered ? 'true' : undefined}
-                className={`relative py-1 text-[11px] 2xl:text-[11.5px] font-medium tracking-[0.025em] transition-colors duration-200 whitespace-nowrap shrink-0 ${
+                className={`relative py-1 text-[13.5px] 2xl:text-[14.5px] font-medium tracking-[0.01em] transition-colors duration-200 whitespace-nowrap shrink-0 ${
                   isActive
                     ? 'text-[#E7B8A8]'
                     : link.sectionRendered
-                      ? 'text-[#B9A9AF] hover:text-[#F1E5DC]'
-                      : 'cursor-default text-[#B9A9AF]/55 hover:text-[#B9A9AF]/75'
+                      ? 'text-[#D4C3C9] hover:text-[#F8EEE7]'
+                      : 'cursor-default text-[#CBBAC0]/55 hover:text-[#CBBAC0]/75'
                 }`}
               >
                 {link.label}
                 <span
                   aria-hidden="true"
-                  className={`absolute inset-x-0 -bottom-0.5 h-px bg-[#D9A0A7] transition-transform duration-200 origin-center ${
+                  className={`absolute inset-x-0 -bottom-0.5 h-px bg-gradient-to-r from-[#D9A0A7] to-[#E7B8A8] transition-transform duration-200 origin-center ${
                     isActive ? 'scale-x-100' : 'scale-x-0'
                   }`}
                 />
@@ -213,7 +206,7 @@ export function Navbar({brandLabel, settings, visibility}: NavbarProps) {
           {settings.showContact !== false && (
             <a
               href="#contact"
-              className="hidden xl:inline-flex items-center justify-center rounded-full bg-gradient-to-r from-[#D9A0A7] via-[#E7B8A8] to-[#B76E79] px-4 py-1.5 text-[11.5px] font-semibold tracking-[0.02em] text-[#1A060F] shadow-[0_8px_24px_-8px_rgba(183,110,121,0.55)] hover:brightness-105 transition-all duration-200 whitespace-nowrap shrink-0 2xl:px-5 2xl:text-xs"
+              className="hidden xl:inline-flex items-center justify-center rounded-full bg-gradient-to-r from-[#D9A0A7] via-[#E7B8A8] to-[#B76E79] px-5 py-2 text-[13.5px] 2xl:text-sm font-semibold tracking-[0.015em] text-[#1A060F] shadow-[0_8px_24px_-8px_rgba(183,110,121,0.55)] hover:brightness-105 transition-all duration-200 whitespace-nowrap shrink-0"
             >
               Contact Me
             </a>
@@ -231,7 +224,7 @@ export function Navbar({brandLabel, settings, visibility}: NavbarProps) {
         </div>
       </div>
 
-      {/* Responsive Mobile & Tablet Menu (< 1280px) — exact order of all 13 items */}
+      {/* Responsive Mobile & Tablet Menu (< 1280px) */}
       {menuOpen && (
         <nav
           id="mobile-nav-menu"
@@ -259,17 +252,17 @@ export function Navbar({brandLabel, settings, visibility}: NavbarProps) {
                   }
                   aria-current={isActive ? 'true' : undefined}
                   aria-disabled={!link.sectionRendered ? 'true' : undefined}
-                  className={`flex min-h-[44px] items-center justify-between border-b border-[#B76E79]/12 text-sm transition-colors ${
+                  className={`flex min-h-[46px] items-center justify-between border-b border-[#B76E79]/14 text-[15px] transition-colors ${
                     isActive
                       ? 'font-medium text-[#E7B8A8]'
                       : link.sectionRendered
-                        ? 'text-[#F1E5DC]/90 hover:text-[#E7B8A8]'
-                        : 'cursor-default text-[#B9A9AF]/50'
+                        ? 'text-[#F1E5DC]/94 hover:text-[#E7B8A8]'
+                        : 'cursor-default text-[#CBBAC0]/55'
                   }`}
                 >
                   <span>{link.label}</span>
                   {isActive && (
-                    <span className="h-1 w-4 rounded-full bg-[#D9A0A7]" aria-hidden="true" />
+                    <span className="h-1 w-5 rounded-full bg-[#D9A0A7]" aria-hidden="true" />
                   )}
                 </a>
               );
@@ -279,7 +272,7 @@ export function Navbar({brandLabel, settings, visibility}: NavbarProps) {
             <a
               href="#contact"
               onClick={() => setMenuOpen(false)}
-              className="mt-5 flex min-h-[46px] w-full items-center justify-center rounded-full bg-gradient-to-r from-[#D9A0A7] via-[#E7B8A8] to-[#B76E79] px-5 py-2.5 text-sm font-semibold text-[#1A060F]"
+              className="mt-5 flex min-h-[48px] w-full items-center justify-center rounded-full bg-gradient-to-r from-[#D9A0A7] via-[#E7B8A8] to-[#B76E79] px-5 py-2.5 text-[15px] font-semibold text-[#1A060F]"
             >
               Contact Me
             </a>

@@ -55,64 +55,43 @@ export function EducationSection({education}: EducationSectionProps) {
   return (
     <section
       id="education"
-      className="relative overflow-x-clip px-6 py-24 md:px-10 md:py-32"
+      className="relative overflow-x-clip px-6 py-14 md:px-10 md:py-20"
     >
-      {/* Subtle 3D Atmospheric Burgundy + Rose Gold backdrop glow */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
-      >
-        <div
-          className="absolute right-[-6%] top-[20%] h-[420px] w-[420px] rounded-full opacity-35 blur-3xl"
-          style={{
-            background:
-              'radial-gradient(circle, rgba(100,26,54,0.72) 0%, rgba(57,13,32,0.28) 52%, transparent 76%)',
-          }}
-        />
-        <div
-          className="absolute left-[-8%] bottom-[10%] h-[360px] w-[360px] rounded-full opacity-22 blur-3xl"
-          style={{
-            background:
-              'radial-gradient(circle, rgba(183,110,121,0.4) 0%, rgba(57,13,32,0.12) 55%, transparent 78%)',
-          }}
-        />
-      </div>
-
       <div className="mx-auto max-w-6xl">
         <SectionDivider />
 
         <Reveal>
           <div className="flex items-center gap-3">
             <span aria-hidden="true" className="h-px w-8 bg-[#D9A0A7]/70" />
-            <p className="text-xs font-medium tracking-[0.18em] text-[#D9A0A7]">Academics</p>
+            <p className="text-[13.5px] font-medium tracking-[0.14em] text-[#E7B8A8]">Academics</p>
           </div>
-          <h2 className="mt-4 font-editorial text-4xl font-semibold leading-[1.08] tracking-[-0.015em] text-[#F1E5DC] sm:text-5xl">
+          <h2 className="mt-3 font-editorial text-[2.25rem] font-semibold leading-[1.06] tracking-[-0.015em] text-[#F1E5DC] sm:text-[2.9rem] lg:text-[3.5rem]">
             Education —{' '}
             <span className="italic font-medium text-rose-metallic">My Academic Journey</span>
           </h2>
-          <p className="mt-4 max-w-2xl text-[15px] leading-[1.74] text-[#B9A9AF]">
-            Verified qualifications, institutions, and academic milestones from the connected
-            portfolio database. Records awaiting source documents are transparently noted.
+          <p className="mt-4 max-w-2xl text-[17px] leading-[1.7] text-[#CBBAC0] sm:text-[18px]">
+            Verified qualifications, institutions, and academic milestones. Records awaiting source
+            documents are transparently noted.
           </p>
         </Reveal>
 
         {education.length === 0 ? (
-          <Reveal variant="scale" delayMs={80} className="mt-12">
+          <Reveal variant="scale" delayMs={80} className="mt-10">
             <div className="surface-glass rounded-2xl p-10">
-              <p className="text-sm leading-[1.68] text-[#B9A9AF]">
+              <p className="text-[16px] leading-[1.68] text-[#CBBAC0]">
                 Education records will appear here once published.
               </p>
             </div>
           </Reveal>
         ) : (
-          <div className="relative mt-16 pl-8 sm:pl-12">
+          <div className="relative mt-11 pl-8 sm:pl-12">
             {/* Vertical Rose Gold Timeline Spine */}
             <div
               aria-hidden="true"
               className="absolute bottom-3 left-2.5 top-3 w-px bg-gradient-to-b from-[#E7B8A8] via-[#B76E79]/55 to-transparent sm:left-3.5"
             />
 
-            <div className="space-y-9">
+            <div className="space-y-7">
               {education.map((item, idx) => {
                 const meta = parseEducationMeta(item);
                 const isPursuing = meta.status === 'Currently Pursuing';
@@ -155,11 +134,11 @@ export function EducationSection({education}: EducationSectionProps) {
                             </span>
 
                             <div>
-                              <h3 className="font-editorial text-2xl font-semibold leading-snug text-[#F1E5DC] sm:text-[1.7rem]">
+                              <h3 className="font-editorial text-[24px] font-semibold leading-snug text-[#F4EAE3] sm:text-[26px]">
                                 {item.degree}
                               </h3>
                               {item.department && (
-                                <p className="mt-1 text-sm font-medium text-[#E7B8A8]">
+                                <p className="mt-1 text-[15px] font-medium text-[#E7B8A8]">
                                   Specialization: {item.department}
                                 </p>
                               )}
@@ -167,17 +146,17 @@ export function EducationSection({education}: EducationSectionProps) {
                           </div>
 
                           <div className="flex flex-col items-start gap-1.5 sm:items-end shrink-0">
-                            <p className="font-mono text-xs font-medium tabular-nums text-[#E7B8A8]">
+                            <p className="font-mono text-[13.5px] font-medium tabular-nums text-[#E7B8A8]">
                               {item.period}
                             </p>
                             {meta.status && (
                               <p
-                                className={`text-[11px] font-medium tracking-[0.08em] ${
+                                className={`text-[13px] font-medium tracking-[0.04em] ${
                                   isPursuing
-                                    ? 'text-[#F1E5DC]'
+                                    ? 'text-[#F4EAE3]'
                                     : isCompleted
                                       ? 'text-[#D9A0A7]'
-                                      : 'text-[#B9A9AF]'
+                                      : 'text-[#CBBAC0]'
                                 }`}
                               >
                                 {meta.status}
@@ -187,8 +166,8 @@ export function EducationSection({education}: EducationSectionProps) {
                         </div>
 
                         {/* Institution, University Affiliation & Location */}
-                        <div className="mt-6 flex flex-col gap-2.5 border-t border-[#B76E79]/18 pt-5 text-sm sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6 sm:gap-y-2">
-                          <p className="inline-flex items-center gap-2 font-medium text-[#F1E5DC]/94">
+                        <div className="mt-5 flex flex-col gap-2.5 border-t border-[#B76E79]/20 pt-5 text-[15px] sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6 sm:gap-y-2">
+                          <p className="inline-flex items-center gap-2 font-medium text-[#F4EAE3]">
                             <Building2 className="h-4 w-4 shrink-0 text-[#D9A0A7]" aria-hidden="true" />
                             <span>{item.institution}</span>
                           </p>
@@ -198,16 +177,16 @@ export function EducationSection({education}: EducationSectionProps) {
                               href={meta.affiliation.url}
                               target="_blank"
                               rel="noreferrer noopener"
-                              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#E7B8A8] transition-colors hover:text-[#F1E5DC]"
+                              className="inline-flex items-center gap-1.5 text-[14px] font-medium text-[#E7B8A8] transition-colors hover:text-[#F8EEE7]"
                             >
                               <span>Affiliated: {meta.affiliation.name}</span>
-                              <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
+                              <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                             </a>
                           )}
 
                           {item.location && (
-                            <p className="inline-flex items-center gap-1.5 text-xs text-[#B9A9AF]">
-                              <MapPin className="h-3.5 w-3.5 shrink-0 text-[#B76E79]" aria-hidden="true" />
+                            <p className="inline-flex items-center gap-1.5 text-[14px] text-[#CBBAC0]">
+                              <MapPin className="h-4 w-4 shrink-0 text-[#D9A0A7]" aria-hidden="true" />
                               <span>{item.location}</span>
                             </p>
                           )}
@@ -215,8 +194,8 @@ export function EducationSection({education}: EducationSectionProps) {
 
                         {/* Verified Academic Percentage (only shown when present in record) */}
                         {meta.percentage && (
-                          <div className="mt-4 inline-flex items-center gap-2 text-xs text-[#F1E5DC]/90">
-                            <Award className="h-3.5 w-3.5 text-[#E7B8A8]" aria-hidden="true" />
+                          <div className="mt-4 inline-flex items-center gap-2 text-[14px] text-[#F4EAE3]">
+                            <Award className="h-4 w-4 text-[#E7B8A8]" aria-hidden="true" />
                             <span>Percentage:</span>
                             <span className="font-mono font-medium tabular-nums text-[#E7B8A8]">
                               {meta.percentage}
@@ -225,13 +204,13 @@ export function EducationSection({education}: EducationSectionProps) {
                         )}
 
                         {meta.cleanSummary && (
-                          <p className="mt-4 max-w-2xl text-sm leading-[1.72] text-[#B9A9AF]">
+                          <p className="mt-3.5 max-w-2xl text-[15.5px] leading-[1.7] text-[#CBBAC0]">
                             {meta.cleanSummary}
                           </p>
                         )}
 
                         {item.coursework && item.coursework.length > 0 && (
-                          <p className="mt-5 border-t border-[#B76E79]/16 pt-4 text-xs tracking-[0.03em] text-[#D9A0A7]/90">
+                          <p className="mt-5 border-t border-[#B76E79]/18 pt-4 text-[13.5px] tracking-[0.02em] text-[#E7B8A8]">
                             Coursework: {item.coursework.join(' · ')}
                           </p>
                         )}

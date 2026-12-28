@@ -124,29 +124,8 @@ export function ExperienceSection({
   return (
     <section
       id="experience"
-      className="relative overflow-x-clip px-6 py-24 md:px-10 md:py-32"
+      className="relative overflow-x-clip px-6 py-14 md:px-10 md:py-20"
     >
-      {/* Subtle 3D atmospheric Burgundy + Rose Gold backdrop glow */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
-      >
-        <div
-          className="absolute left-[-7%] top-[16%] h-[440px] w-[440px] rounded-full opacity-35 blur-3xl"
-          style={{
-            background:
-              'radial-gradient(circle, rgba(100,26,54,0.72) 0%, rgba(57,13,32,0.28) 52%, transparent 76%)',
-          }}
-        />
-        <div
-          className="absolute right-[-8%] bottom-[12%] h-[380px] w-[380px] rounded-full opacity-22 blur-3xl"
-          style={{
-            background:
-              'radial-gradient(circle, rgba(183,110,121,0.38) 0%, rgba(57,13,32,0.12) 56%, transparent 78%)',
-          }}
-        />
-      </div>
-
       <div className="mx-auto max-w-6xl">
         <SectionDivider />
 
@@ -154,13 +133,15 @@ export function ExperienceSection({
           <div>
             <div className="flex items-center gap-3">
               <span aria-hidden="true" className="h-px w-8 bg-[#D9A0A7]/70" />
-              <p className="text-xs font-medium tracking-[0.18em] text-[#D9A0A7]">Career Journey</p>
+              <p className="text-[13.5px] font-medium tracking-[0.14em] text-[#E7B8A8]">
+                Career Journey
+              </p>
             </div>
-            <h2 className="mt-4 font-editorial text-4xl font-semibold leading-[1.08] tracking-[-0.015em] text-[#F1E5DC] sm:text-5xl">
+            <h2 className="mt-3 font-editorial text-[2.25rem] font-semibold leading-[1.06] tracking-[-0.015em] text-[#F1E5DC] sm:text-[2.9rem] lg:text-[3.5rem]">
               Experience —{' '}
               <span className="italic font-medium text-rose-metallic">My Professional Journey</span>
             </h2>
-            <p className="mt-4 max-w-2xl text-[15px] leading-[1.74] text-[#B9A9AF]">
+            <p className="mt-4 max-w-2xl text-[17px] leading-[1.7] text-[#CBBAC0] sm:text-[18px]">
               An overview of my practical development experience, internships, technical exposure
               and continuous professional learning.
             </p>
@@ -170,7 +151,7 @@ export function ExperienceSection({
             <div
               role="tablist"
               aria-label="Filter experience by category"
-              className="flex items-center gap-5 border-b border-[#B76E79]/22 pb-2 text-xs font-medium shrink-0"
+              className="flex items-center gap-5 border-b border-[#B76E79]/24 pb-2 text-[14px] font-medium shrink-0"
             >
               {(
                 [
@@ -214,14 +195,14 @@ export function ExperienceSection({
             </div>
           </Reveal>
         ) : (
-          <div className="relative mt-16 pl-8 sm:pl-12">
+          <div className="relative mt-11 pl-8 sm:pl-12">
             {/* Vertical brushed Rose Gold timeline spine */}
             <div
               aria-hidden="true"
               className="absolute bottom-3 left-2.5 top-3 w-px bg-gradient-to-b from-[#E7B8A8] via-[#B76E79]/60 to-transparent sm:left-3.5"
             />
 
-            <div className="space-y-9">
+            <div className="space-y-7">
               {visibleItems.map((item, idx) => {
                 const isLearning = isLearningRecord(item);
                 const categoryLabel = getCategoryLabel(item);
@@ -300,40 +281,40 @@ export function ExperienceSection({
                               </div>
 
                               <div className="min-w-0">
-                                <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-medium tracking-[0.12em] uppercase">
-                                  <span className="inline-flex items-center gap-1.5 text-[#D9A0A7]">
+                                <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[13px] font-medium tracking-[0.04em]">
+                                  <span className="inline-flex items-center gap-1.5 text-[#E7B8A8]">
                                     {isLearning ? (
-                                      <GraduationCap className="h-3.5 w-3.5" aria-hidden={true} />
+                                      <GraduationCap className="h-4 w-4" aria-hidden={true} />
                                     ) : (
-                                      <Briefcase className="h-3.5 w-3.5" aria-hidden={true} />
+                                      <Briefcase className="h-4 w-4" aria-hidden={true} />
                                     )}
                                     {categoryLabel}
                                   </span>
                                   {isLearning && (
-                                    <span className="normal-case tracking-normal text-[#9E8A92]">
+                                    <span className="tracking-normal text-[#CBBAC0]">
                                       · Learning record (not employment)
                                     </span>
                                   )}
                                 </p>
 
-                                <h3 className="mt-1.5 font-editorial text-2xl font-semibold leading-[1.2] text-[#F1E5DC] sm:text-[26px]">
+                                <h3 className="mt-1.5 font-editorial text-[24px] font-semibold leading-[1.18] text-[#F4EAE3] sm:text-[26px]">
                                   {item.organization}
                                 </h3>
 
-                                <p className="mt-1 text-sm font-medium text-[#E7B8A8]">
+                                <p className="mt-1 text-[15.5px] font-medium text-[#E7B8A8]">
                                   {item.role}
                                 </p>
                               </div>
                             </div>
 
                             {/* Date, Status, Location & Mode metadata rail */}
-                            <div className="flex flex-col gap-1.5 text-xs sm:items-end sm:text-right shrink-0">
+                            <div className="flex flex-col gap-1.5 text-[13.5px] sm:items-end sm:text-right shrink-0">
                               <p
                                 className={`inline-flex items-center gap-1.5 font-mono tabular-nums ${
-                                  isPendingDates ? 'text-[#B9A9AF]' : 'text-[#E7B8A8]'
+                                  isPendingDates ? 'text-[#CBBAC0]' : 'text-[#E7B8A8]'
                                 }`}
                               >
-                                <Calendar className="h-3.5 w-3.5 shrink-0 text-[#D9A0A7]/80" aria-hidden={true} />
+                                <Calendar className="h-4 w-4 shrink-0 text-[#D9A0A7]" aria-hidden={true} />
                                 <span>{periodLabel}</span>
                               </p>
 
@@ -343,24 +324,24 @@ export function ExperienceSection({
                                     isOngoing
                                       ? 'text-[#E7B8A8]'
                                       : isCompleted
-                                        ? 'text-[#9FD6B9]'
-                                        : 'text-[#B9A9AF]'
+                                        ? 'text-[#A8DFC1]'
+                                        : 'text-[#CBBAC0]'
                                   }`}
                                 >
                                   {item.status}
                                 </p>
                               )}
 
-                              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[#B9A9AF] sm:justify-end">
+                              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[#CBBAC0] sm:justify-end">
                                 {item.location && (
                                   <span className="inline-flex items-center gap-1">
-                                    <MapPin className="h-3 w-3 text-[#D9A0A7]/70" aria-hidden={true} />
+                                    <MapPin className="h-3.5 w-3.5 text-[#D9A0A7]" aria-hidden={true} />
                                     {item.location}
                                   </span>
                                 )}
                                 {item.mode && (
                                   <span className="inline-flex items-center gap-1">
-                                    <Monitor className="h-3 w-3 text-[#D9A0A7]/70" aria-hidden={true} />
+                                    <Monitor className="h-3.5 w-3.5 text-[#D9A0A7]" aria-hidden={true} />
                                     {item.mode}
                                   </span>
                                 )}
@@ -370,7 +351,7 @@ export function ExperienceSection({
 
                           {/* Description / Summary */}
                           {item.summary && (
-                            <p className="mt-5 max-w-3xl text-[14.5px] leading-[1.74] text-[#B9A9AF]">
+                            <p className="mt-5 max-w-3xl text-[16px] leading-[1.7] text-[#CBBAC0] sm:text-[16.5px]">
                               {item.summary}
                             </p>
                           )}
@@ -423,23 +404,23 @@ export function ExperienceSection({
                           {/* Technologies Used & Skills Developed (concise inline text, zero badge clutter) */}
                           {((item.technologies?.length ?? 0) > 0 ||
                             (item.skillsDeveloped?.length ?? 0) > 0) && (
-                            <dl className="mt-6 grid grid-cols-1 gap-4 border-t border-[#B76E79]/18 pt-5 sm:grid-cols-2">
+                            <dl className="mt-6 grid grid-cols-1 gap-4 border-t border-[#B76E79]/20 pt-5 sm:grid-cols-2">
                               {item.technologies && item.technologies.length > 0 && (
                                 <div>
-                                  <dt className="text-[11px] font-medium uppercase tracking-[0.1em] text-[#D9A0A7]">
+                                  <dt className="text-[13px] font-medium tracking-[0.06em] text-[#E7B8A8]">
                                     Technologies Used
                                   </dt>
-                                  <dd className="mt-1.5 text-xs leading-[1.7] text-[#F1E5DC]/88">
+                                  <dd className="mt-1.5 text-[14.5px] leading-[1.68] text-[#F1E5DC]/90">
                                     {item.technologies.join(' · ')}
                                   </dd>
                                 </div>
                               )}
                               {item.skillsDeveloped && item.skillsDeveloped.length > 0 && (
                                 <div>
-                                  <dt className="text-[11px] font-medium uppercase tracking-[0.1em] text-[#E7B8A8]">
+                                  <dt className="text-[13px] font-medium tracking-[0.06em] text-[#E7B8A8]">
                                     Skills Developed
                                   </dt>
-                                  <dd className="mt-1.5 text-xs leading-[1.7] text-[#F1E5DC]/88">
+                                  <dd className="mt-1.5 text-[14.5px] leading-[1.68] text-[#F1E5DC]/90">
                                     {item.skillsDeveloped.join(' · ')}
                                   </dd>
                                 </div>
@@ -501,9 +482,9 @@ export function ExperienceSection({
                                     ) : (
                                       <span
                                         key={cert.id}
-                                        className="inline-flex items-center gap-1.5 text-[#B9A9AF]"
+                                        className="inline-flex items-center gap-1.5 text-[13.5px] text-[#CBBAC0]"
                                       >
-                                        <Building2 className="h-3.5 w-3.5 shrink-0 text-[#D9A0A7]/70" aria-hidden={true} />
+                                        <Building2 className="h-4 w-4 shrink-0 text-[#D9A0A7]" aria-hidden={true} />
                                         <span>
                                           Related verified record: {cert.title} (PDF pending upload)
                                         </span>
@@ -513,7 +494,7 @@ export function ExperienceSection({
                               </div>
 
                               {!item.documentUrl && relatedCerts.length === 0 && (
-                                <p className="text-[11px] text-[#9E8A92]">
+                                <p className="text-[13px] text-[#CBBAC0]/90">
                                   Certificate &amp; detailed deliverables pending verification.
                                 </p>
                               )}
