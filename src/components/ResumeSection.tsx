@@ -1,8 +1,8 @@
-import {Download, ExternalLink, FileText} from 'lucide-react';
+import {Download, ExternalLink, FileText, FolderOpen} from 'lucide-react';
 import {useState} from 'react';
 import {formatFileSize} from '../data/verifiedPortfolio';
 import type {ProfileData, ResumeVersionItem} from '../types/portfolio';
-import {Reveal, SectionDivider} from './MotionPrimitives';
+import {Reveal, SectionDivider, TiltCard} from './MotionPrimitives';
 
 interface ResumeSectionProps {
   profile: ProfileData;
@@ -23,19 +23,24 @@ function sanitizePdfFilename(rawName: string | undefined, fullName: string): str
   return cleaned.toLowerCase().endsWith('.pdf') ? cleaned : `${cleaned}.pdf`;
 }
 
+function isDriveFolderUrl(url: string): boolean {
+  return /^https:\/\/drive\.google\.com\/drive\/folders\//i.test(url);
+}
+
 export function ResumeSection({profile, resumes = []}: ResumeSectionProps) {
   const [downloading, setDownloading] = useState(false);
 
-  // Dynamically resolve the active published PDF from portfolio data (never fabricate one)
   const activeResume = resumes.find((r) => r.isActive && r.published && r.pdfUrl?.trim());
   const resolvedResumeUrl = (activeResume?.pdfUrl || profile.resumeUrl || '').trim();
-  const isValidPdfUrl = /^https:\/\/.+/i.test(resolvedResumeUrl) || resolvedResumeUrl.startsWith('/');
-  const hasResumePdf = Boolean(resolvedResumeUrl && isValidPdfUrl);
+  const isSafeUrl = /^https:\/\/.+/i.test(resolvedResumeUrl) || resolvedResumeUrl.startsWith('/');
+  const hasResumeUrl = Boolean(resolvedResumeUrl && isSafeUrl);
+  const isFolderLink = hasResumeUrl && isDriveFolderUrl(resolvedResumeUrl);
+  const hasDirectPdf = hasResumeUrl && !isFolderLink;
   const resolvedFileName = sanitizePdfFilename(activeResume?.fileName, profile.fullName);
-  const previewUrl = hasResumePdf ? buildPdfPreviewUrl(resolvedResumeUrl) : '';
+  const previewUrl = hasDirectPdf ? buildPdfPreviewUrl(resolvedResumeUrl) : '';
 
   const handleDownloadPdf = async () => {
-    if (!hasResumePdf || downloading) return;
+    if (!hasDirectPdf || downloading) return;
     setDownloading(true);
     try {
       const response = await fetch(resolvedResumeUrl);
@@ -54,12 +59,11 @@ export function ResumeSection({profile, resumes = []}: ResumeSectionProps) {
       anchor.remove();
       window.setTimeout(() => URL.revokeObjectURL(objectUrl), 10_000);
     } catch {
-      // If cross-origin CORS prevents blob reading, fall back to direct browser navigation/download link
       const anchor = document.createElement('a');
       anchor.href = resolvedResumeUrl;
       anchor.download = resolvedFileName;
       anchor.target = '_blank';
-      anchor.rel = 'noreferrer noopener';
+      anchor.rel = 'noopener noreferrer';
       document.body.appendChild(anchor);
       anchor.click();
       anchor.remove();
@@ -88,111 +92,120 @@ export function ResumeSection({profile, resumes = []}: ResumeSectionProps) {
           </h2>
         </Reveal>
 
-        {/* Prominent Resume Intro Card */}
+        {/* Prominent Resume Glass Card */}
         <Reveal variant="scale" delayMs={70} className="mt-10">
-          <div className="surface-glass-strong relative overflow-hidden rounded-2xl p-7 sm:p-10 lg:p-12 shadow-[0_28px_80px_-28px_rgba(0,0,0,0.82)]">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#E7B8A8]/65 to-transparent"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#B76E79]/14 blur-3xl"
-            />
+          <TiltCard
+            maxTilt={1.8}
+            liftPx={4}
+            scaleHover={1.004}
+            borderGlow
+            className="rounded-2xl"
+          >
+            <div className="surface-glass-strong group relative overflow-hidden rounded-2xl p-7 sm:p-10 lg:p-12 shadow-[0_28px_80px_-28px_rgba(0,0,0,0.82)]">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#E7B8A8]/65 to-transparent"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#B76E79]/14 blur-3xl transition-opacity duration-500 opacity-75 group-hover:opacity-100"
+              />
 
-            <div className="relative flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
-              <div className="max-w-2xl">
-                <div className="flex items-center gap-3.5">
-                  <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[#D9A0A7]/35 bg-gradient-to-br from-[#4D142B]/80 to-[#1E0711]/90 text-[#E7B8A8]">
-                    <FileText className="h-5 w-5" aria-hidden="true" />
-                  </span>
-                  <h3 className="font-editorial text-[1.7rem] font-semibold leading-[1.18] text-[#F4EAE3] sm:text-[2.05rem]">
-                    Devanath N{' '}
-                    <span aria-hidden="true" className="text-[#B76E79]/70 font-normal">
-                      |
-                    </span>{' '}
-                    <span className="italic font-medium text-rose-metallic">
-                      Aspiring Software Developer
+              <div className="relative flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+                <div className="max-w-2xl">
+                  <div className="flex items-center gap-4">
+                    <span className="inline-flex h-13 w-13 shrink-0 items-center justify-center rounded-xl border border-[#D9A0A7]/38 bg-gradient-to-br from-[#4D142B]/85 to-[#1E0711]/92 text-[#E7B8A8] shadow-[inset_0_1px_0_rgba(241,229,220,0.16)] transition-transform duration-300 group-hover:scale-105 group-hover:border-[#E7B8A8]/65">
+                      <FileText className="h-6 w-6" aria-hidden="true" />
                     </span>
-                  </h3>
-                </div>
+                    <div className="min-w-0">
+                      <h3 className="font-editorial text-[1.75rem] font-semibold leading-[1.15] text-[#F4EAE3] sm:text-[2.15rem]">
+                        Devanath N
+                      </h3>
+                      <p className="mt-1 text-[15.5px] font-medium tracking-[0.02em] text-rose-metallic sm:text-[16.5px]">
+                        Aspiring Software Developer
+                      </p>
+                    </div>
+                  </div>
 
-                <p className="mt-5 text-[17px] leading-[1.72] text-[#F1E5DC]/92 sm:text-[18px]">
-                  I&apos;m an MCA student and aspiring software developer passionate about building
-                  modern web applications, full-stack solutions, and AI-powered products.
-                </p>
-
-                <div className="mt-4 space-y-2 text-[15.5px] leading-[1.7] text-[#CBBAC0] sm:text-[16px]">
-                  <p>
-                    My resume highlights my educational background, technical skills, internship
-                    experiences, projects, certifications, and achievements.
+                  <p className="mt-6 text-[17px] leading-[1.72] text-[#F1E5DC]/92 sm:text-[18px]">
+                    I&apos;m an MCA student and aspiring software developer passionate about
+                    building modern web applications, full-stack solutions, and AI-powered products.
                   </p>
-                  <p>Explore my professional journey and the work I&apos;ve done so far.</p>
-                </div>
-              </div>
 
-              <div className="flex flex-col gap-3 shrink-0 sm:flex-row lg:flex-col xl:flex-row">
-                {hasResumePdf ? (
-                  <>
+                  <div className="mt-4 space-y-2 text-[15.5px] leading-[1.7] text-[#CBBAC0] sm:text-[16px]">
+                    <p>
+                      My resume highlights my educational background, technical skills, internship
+                      experiences, projects, certifications, and achievements.
+                    </p>
+                    <p>Explore my professional journey and the work I&apos;ve done so far.</p>
+                  </div>
+                </div>
+
+                <div className="flex flex-col gap-3 shrink-0 sm:flex-row lg:flex-col xl:flex-row">
+                  {hasResumeUrl ? (
                     <a
                       href={resolvedResumeUrl}
                       target="_blank"
-                      rel="noreferrer noopener"
-                      className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#D9A0A7] via-[#E7B8A8] to-[#B76E79] px-6 py-2.5 text-[14.5px] font-semibold text-[#1A060F] shadow-[0_10px_28px_-10px_rgba(183,110,121,0.55)] transition-all hover:brightness-105 whitespace-nowrap"
+                      rel="noopener noreferrer"
+                      className="group/btn inline-flex min-h-[50px] items-center justify-center gap-2.5 rounded-full bg-gradient-to-r from-[#D9A0A7] via-[#E7B8A8] to-[#B76E79] px-7 py-3 text-[15px] font-semibold text-[#1A060F] shadow-[0_12px_30px_-10px_rgba(183,110,121,0.58)] transition-all duration-200 hover:-translate-y-0.5 hover:brightness-105 whitespace-nowrap"
                     >
-                      View Resume
-                      <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                      {isFolderLink ? (
+                        <FolderOpen className="h-4.5 w-4.5 shrink-0" aria-hidden="true" />
+                      ) : (
+                        <FileText className="h-4.5 w-4.5 shrink-0" aria-hidden="true" />
+                      )}
+                      <span>Open Resume</span>
+                      <ExternalLink
+                        className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5"
+                        aria-hidden="true"
+                      />
                     </a>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled
+                      aria-disabled="true"
+                      className="inline-flex min-h-[50px] cursor-not-allowed items-center justify-center gap-2 rounded-full border border-[#D9A0A7]/28 bg-[#2E0B1A]/55 px-7 py-3 text-[15px] font-medium text-[#E7B8A8]/60 whitespace-nowrap"
+                    >
+                      Open Resume
+                      <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  )}
+
+                  {hasDirectPdf && (
                     <button
                       type="button"
                       onClick={() => void handleDownloadPdf()}
                       disabled={downloading}
-                      className="inline-flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-full border border-[#D9A0A7]/46 bg-[#220914]/65 px-6 py-2.5 text-[14.5px] font-medium text-[#F1E5DC] transition-colors hover:border-[#E7B8A8] hover:bg-[#390D20]/75 disabled:opacity-65 whitespace-nowrap"
+                      className="inline-flex min-h-[50px] cursor-pointer items-center justify-center gap-2 rounded-full border border-[#D9A0A7]/46 bg-[#220914]/65 px-6 py-3 text-[14.5px] font-medium text-[#F1E5DC] transition-colors hover:border-[#E7B8A8] hover:bg-[#390D20]/75 disabled:opacity-65 whitespace-nowrap"
                     >
                       <Download className="h-4 w-4" aria-hidden="true" />
                       {downloading ? 'Preparing PDF…' : 'Download Resume'}
                     </button>
-                  </>
+                  )}
+                </div>
+              </div>
+
+              <div className="relative mt-7 flex flex-wrap items-center gap-x-2.5 gap-y-1 border-t border-[#B76E79]/18 pt-4 text-[13.5px] leading-[1.6] text-[#CBBAC0]/90">
+                <FolderOpen className="h-4 w-4 shrink-0 text-[#D9A0A7]" aria-hidden="true" />
+                {isFolderLink ? (
+                  <span>
+                    Opens my public Google Drive resume folder in a new tab so you can browse the
+                    latest available resume version.
+                  </span>
+                ) : hasDirectPdf ? (
+                  <span>Official PDF resume ready to open or download.</span>
                 ) : (
-                  <>
-                    <button
-                      type="button"
-                      disabled
-                      aria-disabled="true"
-                      className="inline-flex min-h-[48px] cursor-not-allowed items-center justify-center gap-2 rounded-full border border-[#D9A0A7]/28 bg-[#2E0B1A]/55 px-6 py-2.5 text-[14.5px] font-medium text-[#E7B8A8]/60 whitespace-nowrap"
-                    >
-                      View Resume
-                      <ExternalLink className="h-4 w-4" aria-hidden="true" />
-                    </button>
-                    <button
-                      type="button"
-                      disabled
-                      aria-disabled="true"
-                      className="inline-flex min-h-[48px] cursor-not-allowed items-center justify-center gap-2 rounded-full border border-[#B76E79]/24 bg-[#1E0711]/55 px-6 py-2.5 text-[14.5px] font-medium text-[#CBBAC0]/60 whitespace-nowrap"
-                    >
-                      <Download className="h-4 w-4" aria-hidden="true" />
-                      Download Resume
-                    </button>
-                  </>
+                  <span>Official resume link is pending publication.</span>
                 )}
               </div>
             </div>
-
-            {!hasResumePdf && (
-              <p className="relative mt-6 border-t border-[#B76E79]/18 pt-4 text-[13.5px] leading-[1.6] text-[#CBBAC0]/85">
-                Official resume PDF is pending upload. Once the PDF file or link is provided,{' '}
-                <span className="text-[#E7B8A8]">View Resume</span> and{' '}
-                <span className="text-[#E7B8A8]">Download Resume</span> will open and download it
-                directly.
-              </p>
-            )}
-          </div>
+          </TiltCard>
         </Reveal>
 
-        {hasResumePdf && (
+        {hasDirectPdf && (
           <Reveal variant="scale" delayMs={110} className="mt-10">
             <div className="mx-auto max-w-5xl surface-glass-strong overflow-hidden rounded-2xl shadow-[0_28px_80px_-24px_rgba(0,0,0,0.82)]">
-              {/* Document metadata header bar */}
               <div className="flex flex-col gap-3 border-b border-[#B76E79]/24 bg-[#19060E]/90 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
                 <div className="flex min-w-0 items-center gap-3">
                   <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#D9A0A7]/30 bg-[#2E0B1A] text-[#E7B8A8]">
@@ -221,7 +234,7 @@ export function ResumeSection({profile, resumes = []}: ResumeSectionProps) {
                 <a
                   href={resolvedResumeUrl}
                   target="_blank"
-                  rel="noreferrer noopener"
+                  rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 text-xs font-medium text-[#E7B8A8] hover:text-[#F1E5DC] transition-colors whitespace-nowrap shrink-0"
                 >
                   Open full screen
@@ -229,7 +242,6 @@ export function ResumeSection({profile, resumes = []}: ResumeSectionProps) {
                 </a>
               </div>
 
-              {/* Generous, readable PDF viewing frame matching real document proportions */}
               <div className="bg-[#16060D] p-2 sm:p-4">
                 <iframe
                   src={previewUrl}
@@ -244,7 +256,7 @@ export function ResumeSection({profile, resumes = []}: ResumeSectionProps) {
                   <a
                     href={resolvedResumeUrl}
                     target="_blank"
-                    rel="noreferrer noopener"
+                    rel="noopener noreferrer"
                     className="inline-flex items-center gap-1 text-[#E7B8A8] hover:text-[#F1E5DC] transition-colors whitespace-nowrap"
                   >
                     Open PDF

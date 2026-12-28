@@ -70,12 +70,14 @@ function findRelatedCertificates(
   item: ExperienceItem,
   certificates: CertificateItem[]
 ): CertificateItem[] {
+  if (isLearningRecord(item)) return [];
   const orgTokens = item.organization
     .toLowerCase()
     .split(/[\s—–-]+/)
     .filter((t) => t.length >= 5);
   if (orgTokens.length === 0) return [];
   return certificates.filter((cert) => {
+    if (cert.category && cert.category !== 'Internship Experience') return false;
     const issuerLower = cert.issuer.toLowerCase();
     return orgTokens.some((token) => issuerLower.includes(token));
   });

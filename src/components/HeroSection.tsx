@@ -1,5 +1,5 @@
 import {ArrowDown, ArrowRight} from 'lucide-react';
-import {useEffect, useRef} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import type {ProfileData} from '../types/portfolio';
 import {AiCoreCanvas} from './AiCoreCanvas';
 import {ErrorBoundary} from './ErrorBoundary';
@@ -8,6 +8,98 @@ interface HeroSectionProps {
   profile: ProfileData;
   projectCount: number;
   certificateCount: number;
+}
+
+interface CountUpValueProps {
+  target: number;
+  durationMs?: number;
+  delayMs?: number;
+}
+
+function CountUpValue({target, durationMs = 1100, delayMs = 0}: CountUpValueProps) {
+  const [display, setDisplay] = useState<number>(target);
+  const elRef = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    const safeTarget = Math.max(0, Math.round(target));
+    if (safeTarget === 0) {
+      setDisplay(0);
+      return;
+    }
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) {
+      setDisplay(safeTarget);
+      return;
+    }
+
+    let rafId = 0;
+    let delayTimer = 0;
+    let started = false;
+
+    const runAnimation = () => {
+      if (started) return;
+      started = true;
+      setDisplay(0);
+      const startTime = performance.now();
+
+      const tick = (now: number) => {
+        const progress = Math.min((now - startTime) / durationMs, 1);
+        // Smooth ease-out cubic settle
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const nextVal = Math.round(eased * safeTarget);
+        setDisplay(nextVal);
+        if (progress < 1) {
+          rafId = window.requestAnimationFrame(tick);
+        } else {
+          setDisplay(safeTarget);
+        }
+      };
+
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    const scheduleStart = () => {
+      if (delayMs > 0) {
+        delayTimer = window.setTimeout(runAnimation, delayMs);
+      } else {
+        runAnimation();
+      }
+    };
+
+    const node = elRef.current;
+    if (!node || typeof IntersectionObserver === 'undefined') {
+      scheduleStart();
+      return () => {
+        window.clearTimeout(delayTimer);
+        window.cancelAnimationFrame(rafId);
+      };
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          observer.disconnect();
+          scheduleStart();
+        }
+      },
+      {threshold: 0.25}
+    );
+    observer.observe(node);
+
+    return () => {
+      observer.disconnect();
+      window.clearTimeout(delayTimer);
+      window.cancelAnimationFrame(rafId);
+    };
+  }, [target, durationMs, delayMs]);
+
+  return (
+    <span ref={elRef} aria-label={String(target)}>
+      {display}
+    </span>
+  );
 }
 
 export function HeroSection({profile, projectCount, certificateCount}: HeroSectionProps) {
@@ -206,12 +298,14 @@ export function HeroSection({profile, projectCount, certificateCount}: HeroSecti
           </div>
           <div>
             <p className="text-[13px] tracking-[0.04em] text-[#CBBAC0]">Published Projects</p>
-            <p className="mt-0.5 font-mono text-[17px] tabular-nums text-[#E7B8A8]">{projectCount}</p>
+            <p className="mt-0.5 font-mono text-[17px] tabular-nums text-[#E7B8A8]">
+              <CountUpValue target={projectCount} durationMs={1050} delayMs={160} />
+            </p>
           </div>
           <div>
             <p className="text-[13px] tracking-[0.04em] text-[#CBBAC0]">Verified Credentials</p>
             <p className="mt-0.5 font-mono text-[17px] tabular-nums text-[#E7B8A8]">
-              {certificateCount}
+              <CountUpValue target={certificateCount} durationMs={1350} delayMs={280} />
             </p>
           </div>
         </div>

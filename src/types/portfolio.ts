@@ -206,12 +206,26 @@ export interface ExperienceItem {
   visibility?: VisibilityStatus;
 }
 
+export type CertificateCategory =
+  | 'Internship Experience'
+  | 'Technical Certifications'
+  | 'Workshops & Learning Programs'
+  | 'Competitions & Achievements';
+
 export interface CertificateItem {
   id: string;
   title: string;
   issuer: string;
+  category?: CertificateCategory;
   issueDate?: string;
   credentialId?: string;
+  certificateProvider?: string;
+  internshipType?: string;
+  level?: string;
+  rank?: string;
+  description?: string;
+  imageUrl?: string;
+  proofUrl?: string;
   fileName: string;
   fileSizeBytes: number;
   pdfUrl?: string;

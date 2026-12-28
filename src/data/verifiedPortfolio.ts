@@ -56,7 +56,7 @@ export const VERIFIED_PROFILE: ProfileData = {
   publicEmail: '', // Kept private until approved for public display
   portraitUrl: '/assets/aistudio/devanath-portrait_0b51b10a.jpeg',
   logoUrl: '',
-  resumeUrl: '', // No original resume PDF published yet — add a public PDF path under public/ and set resumeUrl here
+  resumeUrl: 'https://drive.google.com/drive/folders/1WMKweuQl4XLoHCshen0ClMRL81VFRF_r?usp=drive_link',
   published: true,
 };
 
@@ -571,14 +571,21 @@ export const VERIFIED_EXPERIENCE: ExperienceItem[] = [
   },
 ];
 
-// Preserved verified certificate titles & issuers. PDF files, issue dates, and credential IDs remain pending.
+// Preserved & expanded verified certificates across all four showcase categories.
+// No fabricated certificate IDs, dates, or URLs. Actual image asset reused where available.
 export const VERIFIED_CERTIFICATES_DISPLAY: CertificateItem[] = [
+  // Category 1 — Internship Experience
   {
-    id: 'cert-infosys-oop-python',
-    title: 'Object Oriented Programming using Python',
-    issuer: 'Infosys',
-    issueDate: '',
+    id: 'cert-eduversity-fsd',
+    title: 'Full Stack Web Development Internship',
+    issuer: 'Eduversity',
+    category: 'Internship Experience',
+    certificateProvider: 'Eutech Digital',
+    internshipType: 'Industrial Internship',
+    issueDate: '30 September 2025',
     credentialId: '',
+    description:
+      'Industrial Internship in Full Stack Web Development through Eduversity in association with Eutech Digital (01 June 2025 – 30 September 2025).',
     fileName: 'PDF pending upload',
     fileSizeBytes: 0,
     order: 1,
@@ -586,11 +593,15 @@ export const VERIFIED_CERTIFICATES_DISPLAY: CertificateItem[] = [
     pendingPdf: true,
   },
   {
-    id: 'cert-stem-python',
-    title: 'Python Programming Training',
-    issuer: 'STEM Training',
-    issueDate: '',
-    credentialId: '',
+    id: 'cert-codebind-web',
+    title: 'Web Development Internship',
+    issuer: 'CodeBind Technologies',
+    category: 'Internship Experience',
+    internshipType: 'Web Development Internship',
+    issueDate: '23 July 2025',
+    credentialId: 'CBTINC232005250602',
+    description:
+      'Web Development Internship at CodeBind Technologies, Chennai (23 June 2025 – 23 July 2025). Certificate of Internship recorded.',
     fileName: 'PDF pending upload',
     fileSizeBytes: 0,
     order: 2,
@@ -598,9 +609,10 @@ export const VERIFIED_CERTIFICATES_DISPLAY: CertificateItem[] = [
     pendingPdf: true,
   },
   {
-    id: 'cert-nxtwave-mcp',
-    title: 'Model Context Protocol Mega Workshop',
-    issuer: 'NXTWAVE',
+    id: 'cert-sadre-projexus',
+    title: 'ProjeXus — Experiential Project-Based Learning Internship',
+    issuer: 'SADRE Solutions Pvt. Ltd.',
+    category: 'Internship Experience',
     issueDate: '',
     credentialId: '',
     fileName: 'PDF pending upload',
@@ -608,6 +620,122 @@ export const VERIFIED_CERTIFICATES_DISPLAY: CertificateItem[] = [
     order: 3,
     published: true,
     pendingPdf: true,
+  },
+
+  // Category 2 — Technical Certifications
+  {
+    id: 'cert-infosys-oop-python',
+    title: 'Object-Oriented Programming Using Python',
+    issuer: 'Infosys',
+    category: 'Technical Certifications',
+    issueDate: '',
+    credentialId: '',
+    fileName: 'PDF pending upload',
+    fileSizeBytes: 0,
+    order: 4,
+    published: true,
+    pendingPdf: true,
+  },
+  {
+    id: 'cert-stem-python',
+    title: 'Python Programming Training Program',
+    issuer: 'STEM Training',
+    category: 'Technical Certifications',
+    issueDate: '',
+    credentialId: '',
+    fileName: 'PDF pending upload',
+    fileSizeBytes: 0,
+    order: 5,
+    published: true,
+    pendingPdf: true,
+  },
+
+  // Category 3 — Workshops & Learning Programs
+  {
+    id: 'cert-nxtwave-genai-mastery',
+    title: 'GenAI Mastery Workshop',
+    issuer: 'OpenAI × NxtWave',
+    category: 'Workshops & Learning Programs',
+    issueDate: '',
+    credentialId: '',
+    fileName: 'PDF pending upload',
+    fileSizeBytes: 0,
+    order: 6,
+    published: true,
+    pendingPdf: true,
+  },
+  {
+    id: 'cert-nxtwave-mvp-workshop',
+    title: 'Build and Launch Your MVP Workshop',
+    issuer: 'NxtWave Academy',
+    category: 'Workshops & Learning Programs',
+    issueDate: '',
+    credentialId: '',
+    fileName: 'PDF pending upload',
+    fileSizeBytes: 0,
+    order: 7,
+    published: true,
+    pendingPdf: true,
+  },
+  {
+    id: 'cert-nxtwave-ai-automation',
+    title: 'Build Your Own AI Automation Platform Workshop',
+    issuer: 'NxtWave Academy',
+    category: 'Workshops & Learning Programs',
+    issueDate: '',
+    credentialId: '',
+    fileName: 'PDF pending upload',
+    fileSizeBytes: 0,
+    order: 8,
+    published: true,
+    pendingPdf: true,
+  },
+  {
+    id: 'cert-nxtwave-rpa-workshop',
+    title: 'AI and Robotic Process Automation Workshop',
+    issuer: 'NxtWave',
+    category: 'Workshops & Learning Programs',
+    issueDate: '',
+    credentialId: '',
+    fileName: 'PDF pending upload',
+    fileSizeBytes: 0,
+    order: 9,
+    published: true,
+    pendingPdf: true,
+  },
+  {
+    id: 'cert-nxtwave-mcp',
+    title: 'Model Context Protocol Mega Workshop',
+    issuer: 'NxtWave',
+    category: 'Workshops & Learning Programs',
+    issueDate: '',
+    credentialId: '',
+    fileName: 'PDF pending upload',
+    fileSizeBytes: 0,
+    order: 10,
+    published: true,
+    pendingPdf: true,
+  },
+
+  // Category 4 — Competitions & Achievements
+  {
+    id: 'cert-nxtwave-dsa-codeverse-31',
+    title: 'DSA CodeVerse Bi-Weekly Contest #31 — Rank 47 (Beginner)',
+    issuer: 'NxtWave',
+    category: 'Competitions & Achievements',
+    level: 'Beginner',
+    rank: '47',
+    issueDate: '13 February 2026',
+    credentialId: '',
+    description:
+      "Participated in NxtWave's DSA CodeVerse Bi-Weekly Contest #31 (Beginner Level), held on 13 February 2026, and secured Rank 47. Recognized for participation, problem-solving skills, and commitment to strengthening Data Structures and Algorithms knowledge.",
+    imageUrl: '/assets/aistudio/DSA_1_52797c6f.png',
+    proofUrl: '/assets/aistudio/DSA_1_52797c6f.png',
+    fileName: 'DSA_CodeVerse_Contest_31_Rank_47.png',
+    fileSizeBytes: 0,
+    order: 11,
+    published: true,
+    pendingPdf: false,
   },
 ];
 

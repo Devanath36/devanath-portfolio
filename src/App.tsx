@@ -20,6 +20,7 @@ import {PdfPreviewModal} from './components/PdfPreviewModal';
 import {ProjectDetailModal} from './components/ProjectDetailModal';
 import {ProjectsSection} from './components/ProjectsSection';
 import {ResumeSection} from './components/ResumeSection';
+import {ScrollProgressBar} from './components/ScrollProgressBar';
 import {SkillsSection} from './components/SkillsSection';
 import {WhatIDoSection} from './components/WhatIDoSection';
 import {
@@ -85,6 +86,7 @@ export default function App() {
   return (
     <>
       <div className="relative min-h-screen text-[#F1E5DC]">
+        <ScrollProgressBar />
         <ErrorBoundary label="backdrop" fallback={null}>
           <AmbientBackdrop />
         </ErrorBoundary>
