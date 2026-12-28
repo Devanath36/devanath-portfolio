@@ -507,14 +507,17 @@ export const VERIFIED_EXPERIENCE: ExperienceItem[] = [
     organization: 'Eduversity',
     role: 'Full Stack Web Development Intern',
     employmentType: 'Internship',
-    period: '15 June 2025 – 15 October 2025',
-    startDate: '2025-06-15',
-    endDate: '2025-10-15',
-    location: 'Bengaluru',
-    mode: 'Offline',
+    internshipType: 'Industrial Internship',
+    certificateProvider: 'Eutech Digital',
+    period: '01 June 2025 – 30 September 2025',
+    startDate: '2025-06-01',
+    endDate: '2025-09-30',
+    location: 'Bengaluru, India',
+    mode: 'Online',
     status: 'Completed',
+    certificateIssueDate: '30 September 2025',
     summary:
-      'Completed a Full Stack Web Development internship conducted offline in Bengaluru. Specific responsibilities, technologies used, skills developed, achievements, and supporting certificate PDF are pending verification against source documents.',
+      'Successfully completed an Industrial Internship in Full Stack Web Development through Eduversity in association with Eutech Digital. Received a verified internship certificate dated 30 September 2025.',
     responsibilities: [],
     technologies: [],
     skillsDeveloped: [],
@@ -525,16 +528,20 @@ export const VERIFIED_EXPERIENCE: ExperienceItem[] = [
   {
     id: 'exp-codebind',
     organization: 'CodeBind Technologies',
-    role: 'Full Stack Web Development Intern',
+    role: 'Web Development Intern',
     employmentType: 'Internship',
+    internshipType: 'Web Development Internship',
     period: '23 June 2025 – 23 July 2025',
     startDate: '2025-06-23',
     endDate: '2025-07-23',
-    location: 'Chennai',
-    mode: 'Online',
+    location: 'Chennai, Tamil Nadu, India',
+    mode: 'On-site',
     status: 'Completed',
+    certificateIssueDate: '23 July 2025',
+    certificateNumber: 'CBTINC232005250602',
+    certificateTitle: 'CodeBind Technologies – Certificate of Internship',
     summary:
-      'Completed a Full Stack Web Development internship conducted online (Chennai). Specific responsibilities, technologies used, skills developed, achievements, and supporting certificate PDF are pending verification against source documents.',
+      'Successfully completed a Web Development Internship at CodeBind Technologies, Chennai. Demonstrated enthusiasm for learning, dedication, and a dependable approach throughout the internship.',
     responsibilities: [],
     technologies: [],
     skillsDeveloped: [],
@@ -604,8 +611,26 @@ export const VERIFIED_CERTIFICATES_DISPLAY: CertificateItem[] = [
   },
 ];
 
-// Strictly verified workshop accomplishments only; no unverified awards/hackathons fabricated.
+// Strictly verified accomplishments only; no unverified awards/hackathons fabricated.
 export const VERIFIED_ACHIEVEMENTS: AchievementItem[] = [
+  {
+    id: 'ach-nxtwave-dsa-codeverse-31',
+    title: "Participated in NxtWave's DSA CodeVerse Bi-Weekly Contest #31 (Beginner Level)",
+    category: 'Award',
+    organization: 'NxtWave',
+    event: 'DSA CodeVerse Bi-Weekly Contest #31',
+    level: 'Beginner Level',
+    rank: '47',
+    date: '13 February 2026',
+    issueDate: '20 February 2026',
+    description:
+      'Recognized for participation, problem-solving skills, and commitment to strengthening Data Structures and Algorithms knowledge.',
+    proofUrl: '/assets/aistudio/DSA_1_52797c6f.png',
+    mediaUrl: '/assets/aistudio/DSA_1_52797c6f.png',
+    mediaType: 'image',
+    order: 1,
+    published: true,
+  },
   {
     id: 'ach-nxtwave-mcp',
     title: 'Model Context Protocol Mega Workshop',
@@ -615,7 +640,7 @@ export const VERIFIED_ACHIEVEMENTS: AchievementItem[] = [
     description:
       'Participated in the Model Context Protocol Mega Workshop exploring modern AI tool-integration patterns. Certificate PDF and completion date pending upload.',
     proofUrl: '',
-    order: 1,
+    order: 2,
     published: true,
   },
 ];

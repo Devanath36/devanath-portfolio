@@ -63,7 +63,7 @@ export function ContactSection({profile, socialLinks}: ContactSectionProps) {
             <span aria-hidden="true" className="h-px w-8 bg-[#D9A0A7]/70" />
             <p className="text-[13.5px] font-medium tracking-[0.14em] text-[#E7B8A8]">Connect</p>
           </div>
-          <h2 className="mt-3 font-editorial text-[2.25rem] font-semibold leading-[1.06] tracking-[-0.015em] text-[#F1E5DC] sm:text-[2.9rem] lg:text-[3.35rem]">
+          <h2 className="section-heading-glow mt-3 font-editorial text-[2.25rem] font-semibold leading-[1.06] tracking-[-0.015em] text-[#F1E5DC] sm:text-[2.9rem] lg:text-[3.35rem]">
             Let’s build something{' '}
             <span className="italic font-medium text-rose-metallic">remarkable.</span>
           </h2>

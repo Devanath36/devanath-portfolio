@@ -170,7 +170,7 @@ export type EmploymentType =
   | 'Volunteer'
   | 'Training';
 
-export type ExperienceMode = 'Online' | 'Offline' | 'Hybrid' | 'Online & Offline' | '';
+export type ExperienceMode = 'Online' | 'Offline' | 'On-site' | 'Hybrid' | 'Online & Offline' | '';
 
 export type ExperienceStatus = 'Completed' | 'Ongoing' | 'Upcoming' | 'Pending Verification' | '';
 
@@ -196,6 +196,11 @@ export interface ExperienceItem {
   documentStoragePath?: string;
   documentFileName?: string;
   documentType?: 'pdf' | 'image' | '';
+  certificateProvider?: string;
+  internshipType?: string;
+  certificateIssueDate?: string;
+  certificateNumber?: string;
+  certificateTitle?: string;
   order: number;
   published: boolean;
   visibility?: VisibilityStatus;
@@ -230,7 +235,11 @@ export interface AchievementItem {
   title: string;
   category: AchievementCategory;
   organization?: string;
+  event?: string;
+  level?: string;
+  rank?: string;
   date?: string;
+  issueDate?: string;
   description?: string;
   proofUrl?: string;
   mediaUrl?: string;

@@ -1,6 +1,6 @@
-import {ArrowUpRight} from 'lucide-react';
+import {Award, Calendar, ExternalLink, Trophy} from 'lucide-react';
 import type {AchievementItem} from '../types/portfolio';
-import {Reveal, SectionDivider} from './MotionPrimitives';
+import {Reveal, SectionDivider, TiltCard} from './MotionPrimitives';
 
 interface AchievementsSectionProps {
   achievements: AchievementItem[];
@@ -21,60 +21,175 @@ export function AchievementsSection({achievements}: AchievementsSectionProps) {
           <span aria-hidden="true" className="h-px w-8 bg-[#D9A0A7]/70" />
           <p className="text-[13.5px] font-medium tracking-[0.14em] text-[#E7B8A8]">Recognition</p>
         </div>
-        <h2 className="mt-3 font-editorial text-[2.25rem] font-semibold leading-[1.06] tracking-[-0.015em] text-[#F1E5DC] sm:text-[2.9rem] lg:text-[3.5rem]">
+        <h2 className="section-heading-glow mt-3 font-editorial text-[2.25rem] font-semibold leading-[1.06] tracking-[-0.015em] text-[#F1E5DC] sm:text-[2.9rem] lg:text-[3.5rem]">
           Achievements &amp; Activities
         </h2>
         <p className="mt-4 max-w-2xl text-[17px] leading-[1.7] text-[#CBBAC0] sm:text-[18px]">
-          Recognitions, workshops, hackathons, and notable milestones.
+          Recognitions, competitive programming milestones, workshops, and verified accomplishments.
         </p>
       </Reveal>
 
-      <div className="mt-10 divide-y divide-[#B76E79]/22 border-y border-[#B76E79]/22">
-        {achievements.map((item, idx) => (
-          <Reveal key={item.id} variant="soft" delayMs={idx * 60}>
-            <article className="grid grid-cols-1 gap-4 py-7 md:grid-cols-12 md:gap-8">
-              <div className="md:col-span-3">
-                <p className="text-[13.5px] font-medium tracking-[0.04em] text-[#E7B8A8]">
-                  {item.category}
-                </p>
-                {item.date && (
-                  <p className="mt-1 font-mono text-[13.5px] tabular-nums text-[#D9A0A7]">
-                    {item.date}
-                  </p>
-                )}
-              </div>
+      <div className="mt-11 space-y-6">
+        {achievements.map((item, idx) => {
+          const hasRank = Boolean(item.rank && item.rank.trim());
+          const hasCertificateImage = Boolean(item.mediaUrl && item.mediaType === 'image');
+          const certificateHref = item.proofUrl?.trim() || (hasCertificateImage ? item.mediaUrl?.trim() : '');
 
-              <div className="md:col-span-9">
-                <div className="flex flex-wrap items-baseline justify-between gap-4">
-                  <h3 className="font-editorial text-[24px] font-semibold leading-snug text-[#F4EAE3] sm:text-[26px]">
-                    {item.title}
-                  </h3>
-                  {item.proofUrl && (
-                    <a
-                      href={item.proofUrl}
-                      target="_blank"
-                      rel="noreferrer noopener"
-                      className="inline-flex items-center gap-1 text-[14px] font-medium text-[#E7B8A8] hover:text-[#F8EEE7] transition-colors whitespace-nowrap shrink-0"
-                    >
-                      View Reference
-                      <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                    </a>
-                  )}
-                </div>
-                {item.organization && (
-                  <p className="mt-1 text-[15.5px] font-medium text-[#E7B8A8]">
-                    {item.organization}
-                  </p>
-                )}
-                {item.description && (
-                  <p className="mt-3 max-w-2xl text-[16.5px] leading-[1.7] text-[#CBBAC0]">
-                    {item.description}
-                  </p>
-                )}
-              </div>
-            </article>
-          </Reveal>
-        ))}
+          return (
+            <Reveal key={item.id} variant="soft" delayMs={idx * 70}>
+              <TiltCard
+                maxTilt={2.2}
+                liftPx={4}
+                scaleHover={1.006}
+                borderGlow
+                className="rounded-2xl"
+              >
+                <article className="surface-glass group relative overflow-hidden rounded-2xl p-6 sm:p-8 transition-colors duration-300 hover:border-[#E7B8A8]/45">
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#E7B8A8]/55 to-transparent"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-[#B76E79]/10 blur-3xl transition-opacity duration-500 group-hover:opacity-100 opacity-60"
+                  />
+
+                  <div
+                    className={`relative grid grid-cols-1 gap-6 ${
+                      hasCertificateImage ? 'lg:grid-cols-12 lg:items-center lg:gap-8' : ''
+                    }`}
+                  >
+                    <div className={hasCertificateImage ? 'lg:col-span-8' : ''}>
+                      {/* Top row: Category & Prominent Rank callout */}
+                      <div className="flex flex-wrap items-start justify-between gap-4">
+                        <div className="space-y-1">
+                          <p className="inline-flex items-center gap-1.5 text-[13px] font-medium tracking-[0.08em] text-[#E7B8A8]">
+                            {hasRank ? (
+                              <Trophy className="h-3.5 w-3.5 text-[#E7B8A8]" aria-hidden="true" />
+                            ) : (
+                              <Award className="h-3.5 w-3.5 text-[#D9A0A7]" aria-hidden="true" />
+                            )}
+                            <span>{item.category}</span>
+                            {item.level && (
+                              <>
+                                <span aria-hidden="true" className="text-[#B76E79]/55">
+                                  ·
+                                </span>
+                                <span className="tracking-normal text-[#CBBAC0]">{item.level}</span>
+                              </>
+                            )}
+                          </p>
+                          {item.organization && (
+                            <p className="text-[15.5px] font-medium text-[#F1E5DC]/90">
+                              {item.organization}
+                            </p>
+                          )}
+                        </div>
+
+                        {hasRank && (
+                          <div className="shrink-0 text-left sm:text-right">
+                            <p className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-[#D9A0A7]">
+                              Secured
+                            </p>
+                            <p className="mt-0.5 font-editorial text-[2.2rem] font-semibold leading-none tracking-[-0.02em] text-rose-metallic sm:text-[2.6rem]">
+                              Rank {item.rank}
+                            </p>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Title */}
+                      <h3 className="mt-4 font-editorial text-[24px] font-semibold leading-[1.2] text-[#F4EAE3] sm:text-[27px]">
+                        {item.title}
+                      </h3>
+
+                      {/* Description */}
+                      {item.description && (
+                        <p className="mt-3 max-w-2xl text-[16px] leading-[1.7] text-[#CBBAC0] sm:text-[16.5px]">
+                          {item.description}
+                        </p>
+                      )}
+
+                      {/* Unboxed Metadata grid */}
+                      <dl className="mt-5 grid grid-cols-1 gap-x-6 gap-y-3 border-t border-[#B76E79]/20 pt-4 text-[14px] sm:grid-cols-2 lg:grid-cols-3">
+                        {item.event && (
+                          <div>
+                            <dt className="text-[12px] font-medium tracking-[0.06em] text-[#D9A0A7]">
+                              Event
+                            </dt>
+                            <dd className="mt-1 text-[#F1E5DC]/92">{item.event}</dd>
+                          </div>
+                        )}
+                        {item.date && (
+                          <div>
+                            <dt className="text-[12px] font-medium tracking-[0.06em] text-[#D9A0A7]">
+                              {item.event ? 'Contest Date' : 'Date'}
+                            </dt>
+                            <dd className="mt-1 inline-flex items-center gap-1.5 font-mono text-[13.5px] tabular-nums text-[#E7B8A8]">
+                              <Calendar className="h-3.5 w-3.5 shrink-0 text-[#D9A0A7]" aria-hidden="true" />
+                              <span>{item.date}</span>
+                            </dd>
+                          </div>
+                        )}
+                        {item.issueDate && (
+                          <div>
+                            <dt className="text-[12px] font-medium tracking-[0.06em] text-[#D9A0A7]">
+                              Certificate Issue Date
+                            </dt>
+                            <dd className="mt-1 font-mono text-[13.5px] tabular-nums text-[#F1E5DC]/90">
+                              {item.issueDate}
+                            </dd>
+                          </div>
+                        )}
+                      </dl>
+
+                      {/* Action button */}
+                      {certificateHref && (
+                        <div className="mt-6 flex flex-wrap items-center gap-3">
+                          <a
+                            href={certificateHref}
+                            target="_blank"
+                            rel="noreferrer noopener"
+                            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#D9A0A7] via-[#E7B8A8] to-[#B76E79] px-5 py-2.5 text-[14px] font-semibold text-[#1A060F] shadow-[0_10px_28px_-10px_rgba(183,110,121,0.55)] transition-all hover:brightness-105 whitespace-nowrap"
+                          >
+                            View Certificate
+                            <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                          </a>
+                        </div>
+                      )}
+                    </div>
+
+                    {hasCertificateImage && item.mediaUrl && (
+                      <div className="lg:col-span-4">
+                        <a
+                          href={certificateHref || item.mediaUrl}
+                          target="_blank"
+                          rel="noreferrer noopener"
+                          aria-label={`Open full certificate for ${item.event || item.title}`}
+                          className="group/cert block overflow-hidden rounded-xl border border-[#D9A0A7]/28 bg-[#12040A]/90 p-2 transition-colors duration-300 hover:border-[#E7B8A8]/65"
+                        >
+                          <div className="relative aspect-[1.41/1] w-full overflow-hidden rounded-lg bg-[#0D0308]">
+                            <img
+                              src={item.mediaUrl}
+                              alt={`${item.organization || ''} ${item.event || item.title} certificate`}
+                              referrerPolicy="no-referrer"
+                              loading="lazy"
+                              className="h-full w-full object-contain transition-transform duration-500 group-hover/cert:scale-[1.02]"
+                            />
+                          </div>
+                          <p className="mt-2 flex items-center justify-between gap-2 px-1 text-[12px] text-[#CBBAC0] transition-colors group-hover/cert:text-[#F1E5DC]">
+                            <span className="truncate">Official Certificate</span>
+                            <ExternalLink className="h-3 w-3 shrink-0 text-[#E7B8A8]" aria-hidden="true" />
+                          </p>
+                        </a>
+                      </div>
+                    )}
+                  </div>
+                </article>
+              </TiltCard>
+            </Reveal>
+          );
+        })}
       </div>
     </section>
   );

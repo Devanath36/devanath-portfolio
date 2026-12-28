@@ -183,7 +183,7 @@ export function AboutSection({
                 <p className="text-[13.5px] font-medium tracking-[0.14em] text-[#E7B8A8]">About Me</p>
               </div>
 
-              <h2 className="mt-3 font-editorial text-[2.25rem] font-semibold leading-[1.06] tracking-[-0.015em] text-[#F1E5DC] sm:text-[2.9rem] lg:text-[3.4rem]">
+              <h2 className="section-heading-glow mt-3 font-editorial text-[2.25rem] font-semibold leading-[1.06] tracking-[-0.015em] text-[#F1E5DC] sm:text-[2.9rem] lg:text-[3.4rem]">
                 {profile.fullName} —{' '}
                 <span className="italic font-medium text-rose-metallic">
                   {profile.role || 'Futuristic AI Developer'}.

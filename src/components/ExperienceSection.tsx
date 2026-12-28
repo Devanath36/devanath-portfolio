@@ -137,7 +137,7 @@ export function ExperienceSection({
                 Career Journey
               </p>
             </div>
-            <h2 className="mt-3 font-editorial text-[2.25rem] font-semibold leading-[1.06] tracking-[-0.015em] text-[#F1E5DC] sm:text-[2.9rem] lg:text-[3.5rem]">
+            <h2 className="section-heading-glow mt-3 font-editorial text-[2.25rem] font-semibold leading-[1.06] tracking-[-0.015em] text-[#F1E5DC] sm:text-[2.9rem] lg:text-[3.5rem]">
               Experience —{' '}
               <span className="italic font-medium text-rose-metallic">My Professional Journey</span>
             </h2>
@@ -210,11 +210,19 @@ export function ExperienceSection({
                 const isOngoing = item.status === 'Ongoing';
                 const isCompleted = item.status === 'Completed';
                 const relatedCerts = findRelatedCertificates(item, certificates);
+                const hasCertificateMetadata = Boolean(
+                  item.certificateProvider ||
+                    item.internshipType ||
+                    item.certificateIssueDate ||
+                    item.certificateNumber ||
+                    item.certificateTitle
+                );
                 const hasDetails =
                   (item.responsibilities?.length ?? 0) > 0 ||
                   (item.technologies?.length ?? 0) > 0 ||
                   (item.skillsDeveloped?.length ?? 0) > 0 ||
-                  (item.achievements?.length ?? 0) > 0;
+                  (item.achievements?.length ?? 0) > 0 ||
+                  hasCertificateMetadata;
                 const isPendingDates = periodLabel.toLowerCase().includes('pending verification');
 
                 return (
@@ -356,6 +364,62 @@ export function ExperienceSection({
                             </p>
                           )}
 
+                          {/* Verified Internship & Certificate Metadata (unboxed definition list) */}
+                          {hasCertificateMetadata && (
+                            <dl className="mt-6 grid grid-cols-1 gap-x-6 gap-y-4 border-t border-[#B76E79]/18 pt-5 sm:grid-cols-2 lg:grid-cols-3">
+                              {item.certificateProvider && (
+                                <div>
+                                  <dt className="text-[12.5px] font-medium tracking-[0.06em] text-[#D9A0A7]">
+                                    Certificate Provider
+                                  </dt>
+                                  <dd className="mt-1 text-[15px] text-[#F1E5DC]/92">
+                                    {item.certificateProvider}
+                                  </dd>
+                                </div>
+                              )}
+                              {item.internshipType && (
+                                <div>
+                                  <dt className="text-[12.5px] font-medium tracking-[0.06em] text-[#D9A0A7]">
+                                    Internship Type
+                                  </dt>
+                                  <dd className="mt-1 text-[15px] text-[#F1E5DC]/92">
+                                    {item.internshipType}
+                                  </dd>
+                                </div>
+                              )}
+                              {item.certificateIssueDate && (
+                                <div>
+                                  <dt className="text-[12.5px] font-medium tracking-[0.06em] text-[#D9A0A7]">
+                                    Certificate Issue Date
+                                  </dt>
+                                  <dd className="mt-1 font-mono text-[14px] tabular-nums text-[#E7B8A8]">
+                                    {item.certificateIssueDate}
+                                  </dd>
+                                </div>
+                              )}
+                              {item.certificateNumber && (
+                                <div>
+                                  <dt className="text-[12.5px] font-medium tracking-[0.06em] text-[#D9A0A7]">
+                                    Certificate Number
+                                  </dt>
+                                  <dd className="mt-1 font-mono text-[14px] tabular-nums text-[#F1E5DC]/92">
+                                    {item.certificateNumber}
+                                  </dd>
+                                </div>
+                              )}
+                              {item.certificateTitle && (
+                                <div className="sm:col-span-2">
+                                  <dt className="text-[12.5px] font-medium tracking-[0.06em] text-[#D9A0A7]">
+                                    Certificate
+                                  </dt>
+                                  <dd className="mt-1 text-[15px] text-[#F1E5DC]/92">
+                                    {item.certificateTitle}
+                                  </dd>
+                                </div>
+                              )}
+                            </dl>
+                          )}
+
                           {/* Responsibilities & Achievements columns */}
                           {((item.responsibilities?.length ?? 0) > 0 ||
                             (item.achievements?.length ?? 0) > 0) && (
@@ -429,7 +493,10 @@ export function ExperienceSection({
                           )}
 
                           {/* Supporting Certificate / Document footer */}
-                          {(item.documentUrl || relatedCerts.length > 0 || !hasDetails) && (
+                          {(item.documentUrl ||
+                            relatedCerts.length > 0 ||
+                            hasCertificateMetadata ||
+                            !hasDetails) && (
                             <div className="mt-6 flex flex-col gap-3 border-t border-[#B76E79]/16 pt-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
                               <div className="flex flex-wrap items-center gap-4 text-xs">
                                 {item.documentUrl && item.documentType !== 'image' && onPreviewCertificate && (
@@ -495,7 +562,9 @@ export function ExperienceSection({
 
                               {!item.documentUrl && relatedCerts.length === 0 && (
                                 <p className="text-[13px] text-[#CBBAC0]/90">
-                                  Certificate &amp; detailed deliverables pending verification.
+                                  {hasCertificateMetadata
+                                    ? 'Verified certificate details recorded — PDF file pending upload.'
+                                    : 'Certificate & detailed deliverables pending verification.'}
                                 </p>
                               )}
                             </div>

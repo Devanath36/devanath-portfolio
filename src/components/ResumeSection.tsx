@@ -76,49 +76,121 @@ export function ResumeSection({profile, resumes = []}: ResumeSectionProps) {
       <div className="mx-auto max-w-6xl">
         <SectionDivider />
 
-        <Reveal className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-          <div>
-            <div className="flex items-center gap-3">
-              <span aria-hidden="true" className="h-px w-8 bg-[#D9A0A7]/70" />
-              <p className="text-[13.5px] font-medium tracking-[0.14em] text-[#E7B8A8]">
-                Curriculum Vitae
-              </p>
-            </div>
-            <h2 className="mt-3 font-editorial text-[2.25rem] font-semibold leading-[1.06] tracking-[-0.015em] text-[#F1E5DC] sm:text-[2.9rem] lg:text-[3.5rem]">
-              Resume
-            </h2>
-            <p className="mt-4 max-w-2xl text-[17px] leading-[1.7] text-[#CBBAC0] sm:text-[18px]">
-              View or download the latest official PDF version of my resume with complete academic,
-              project, and internship details.
+        <Reveal>
+          <div className="flex items-center gap-3">
+            <span aria-hidden="true" className="h-px w-8 bg-[#D9A0A7]/70" />
+            <p className="text-[13.5px] font-medium tracking-[0.14em] text-[#E7B8A8]">
+              Curriculum Vitae
             </p>
           </div>
-
-          {hasResumePdf && (
-            <div className="flex flex-wrap items-center gap-3 shrink-0">
-              <a
-                href={resolvedResumeUrl}
-                target="_blank"
-                rel="noreferrer noopener"
-                className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full border border-[#D9A0A7]/46 bg-[#220914]/65 px-6 py-2.5 text-[14px] font-medium text-[#F1E5DC] hover:border-[#E7B8A8] hover:bg-[#390D20]/75 transition-colors whitespace-nowrap shrink-0"
-              >
-                Open Resume PDF
-                <ExternalLink className="h-4 w-4" aria-hidden="true" />
-              </a>
-              <button
-                type="button"
-                onClick={() => void handleDownloadPdf()}
-                disabled={downloading}
-                className="inline-flex min-h-[46px] cursor-pointer items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#D9A0A7] via-[#E7B8A8] to-[#B76E79] px-6 py-2.5 text-[14px] font-semibold text-[#1A060F] shadow-[0_10px_28px_-10px_rgba(183,110,121,0.55)] hover:brightness-105 disabled:opacity-65 transition-all whitespace-nowrap shrink-0"
-              >
-                <Download className="h-4 w-4" aria-hidden="true" />
-                {downloading ? 'Preparing PDF…' : 'Download Resume PDF'}
-              </button>
-            </div>
-          )}
+          <h2 className="section-heading-glow mt-3 font-editorial text-[2.25rem] font-semibold leading-[1.06] tracking-[-0.015em] text-[#F1E5DC] sm:text-[2.9rem] lg:text-[3.5rem]">
+            My Resume
+          </h2>
         </Reveal>
 
-        {hasResumePdf ? (
-          <Reveal variant="scale" delayMs={90} className="mt-12">
+        {/* Prominent Resume Intro Card */}
+        <Reveal variant="scale" delayMs={70} className="mt-10">
+          <div className="surface-glass-strong relative overflow-hidden rounded-2xl p-7 sm:p-10 lg:p-12 shadow-[0_28px_80px_-28px_rgba(0,0,0,0.82)]">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#E7B8A8]/65 to-transparent"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#B76E79]/14 blur-3xl"
+            />
+
+            <div className="relative flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+              <div className="max-w-2xl">
+                <div className="flex items-center gap-3.5">
+                  <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[#D9A0A7]/35 bg-gradient-to-br from-[#4D142B]/80 to-[#1E0711]/90 text-[#E7B8A8]">
+                    <FileText className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <h3 className="font-editorial text-[1.7rem] font-semibold leading-[1.18] text-[#F4EAE3] sm:text-[2.05rem]">
+                    Devanath N{' '}
+                    <span aria-hidden="true" className="text-[#B76E79]/70 font-normal">
+                      |
+                    </span>{' '}
+                    <span className="italic font-medium text-rose-metallic">
+                      Aspiring Software Developer
+                    </span>
+                  </h3>
+                </div>
+
+                <p className="mt-5 text-[17px] leading-[1.72] text-[#F1E5DC]/92 sm:text-[18px]">
+                  I&apos;m an MCA student and aspiring software developer passionate about building
+                  modern web applications, full-stack solutions, and AI-powered products.
+                </p>
+
+                <div className="mt-4 space-y-2 text-[15.5px] leading-[1.7] text-[#CBBAC0] sm:text-[16px]">
+                  <p>
+                    My resume highlights my educational background, technical skills, internship
+                    experiences, projects, certifications, and achievements.
+                  </p>
+                  <p>Explore my professional journey and the work I&apos;ve done so far.</p>
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-3 shrink-0 sm:flex-row lg:flex-col xl:flex-row">
+                {hasResumePdf ? (
+                  <>
+                    <a
+                      href={resolvedResumeUrl}
+                      target="_blank"
+                      rel="noreferrer noopener"
+                      className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#D9A0A7] via-[#E7B8A8] to-[#B76E79] px-6 py-2.5 text-[14.5px] font-semibold text-[#1A060F] shadow-[0_10px_28px_-10px_rgba(183,110,121,0.55)] transition-all hover:brightness-105 whitespace-nowrap"
+                    >
+                      View Resume
+                      <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => void handleDownloadPdf()}
+                      disabled={downloading}
+                      className="inline-flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-full border border-[#D9A0A7]/46 bg-[#220914]/65 px-6 py-2.5 text-[14.5px] font-medium text-[#F1E5DC] transition-colors hover:border-[#E7B8A8] hover:bg-[#390D20]/75 disabled:opacity-65 whitespace-nowrap"
+                    >
+                      <Download className="h-4 w-4" aria-hidden="true" />
+                      {downloading ? 'Preparing PDF…' : 'Download Resume'}
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      disabled
+                      aria-disabled="true"
+                      className="inline-flex min-h-[48px] cursor-not-allowed items-center justify-center gap-2 rounded-full border border-[#D9A0A7]/28 bg-[#2E0B1A]/55 px-6 py-2.5 text-[14.5px] font-medium text-[#E7B8A8]/60 whitespace-nowrap"
+                    >
+                      View Resume
+                      <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      disabled
+                      aria-disabled="true"
+                      className="inline-flex min-h-[48px] cursor-not-allowed items-center justify-center gap-2 rounded-full border border-[#B76E79]/24 bg-[#1E0711]/55 px-6 py-2.5 text-[14.5px] font-medium text-[#CBBAC0]/60 whitespace-nowrap"
+                    >
+                      <Download className="h-4 w-4" aria-hidden="true" />
+                      Download Resume
+                    </button>
+                  </>
+                )}
+              </div>
+            </div>
+
+            {!hasResumePdf && (
+              <p className="relative mt-6 border-t border-[#B76E79]/18 pt-4 text-[13.5px] leading-[1.6] text-[#CBBAC0]/85">
+                Official resume PDF is pending upload. Once the PDF file or link is provided,{' '}
+                <span className="text-[#E7B8A8]">View Resume</span> and{' '}
+                <span className="text-[#E7B8A8]">Download Resume</span> will open and download it
+                directly.
+              </p>
+            )}
+          </div>
+        </Reveal>
+
+        {hasResumePdf && (
+          <Reveal variant="scale" delayMs={110} className="mt-10">
             <div className="mx-auto max-w-5xl surface-glass-strong overflow-hidden rounded-2xl shadow-[0_28px_80px_-24px_rgba(0,0,0,0.82)]">
               {/* Document metadata header bar */}
               <div className="flex flex-col gap-3 border-b border-[#B76E79]/24 bg-[#19060E]/90 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
@@ -188,21 +260,6 @@ export function ResumeSection({profile, resumes = []}: ResumeSectionProps) {
                   </button>
                 </div>
               </div>
-            </div>
-          </Reveal>
-        ) : (
-          <Reveal variant="scale" delayMs={80} className="mt-10">
-            <div className="mx-auto max-w-3xl surface-glass rounded-2xl px-8 py-12 text-center sm:px-12 sm:py-14">
-              <span className="mx-auto inline-flex h-14 w-14 items-center justify-center rounded-2xl border border-[#D9A0A7]/32 bg-gradient-to-br from-[#4D142B]/80 to-[#1E0711]/90 text-[#E7B8A8]">
-                <FileText className="h-6 w-6" aria-hidden="true" />
-              </span>
-              <h3 className="mt-5 font-editorial text-[26px] font-semibold text-[#F4EAE3] sm:text-3xl">
-                Resume currently unavailable.
-              </h3>
-              <p className="mx-auto mt-3 max-w-lg text-[16.5px] leading-[1.7] text-[#CBBAC0]">
-                The official PDF resume has not been published yet. Please check back soon or reach
-                out through the Contact section for inquiries.
-              </p>
             </div>
           </Reveal>
         )}

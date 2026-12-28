@@ -166,6 +166,7 @@ export default function App() {
         <Footer
           copyrightLabel={activeSettings.copyrightLabel}
           socialLinks={publicData.socialLinks}
+          profile={activeProfile}
         />
         <FreelancePopup settings={activeSettings} />
       </div>

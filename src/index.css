@@ -202,6 +202,82 @@
   opacity: 1;
 }
 
+/* Scroll-triggered glowing underline for section headings */
+.section-heading-glow {
+  position: relative;
+  padding-bottom: 0.45rem;
+}
+
+.section-heading-glow::before,
+.section-heading-glow::after {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  border-radius: 9999px;
+  transform: scaleX(0);
+  transform-origin: left center;
+  opacity: 0;
+}
+
+.section-heading-glow::before {
+  width: min(100%, 8.25rem);
+  height: 7px;
+  bottom: -2px;
+  filter: blur(7px);
+  background: linear-gradient(
+    90deg,
+    rgba(248, 238, 231, 0.56) 0%,
+    rgba(231, 184, 168, 0.68) 38%,
+    rgba(183, 110, 121, 0.34) 74%,
+    transparent 100%
+  );
+  transition:
+    transform 0.92s cubic-bezier(0.22, 1, 0.36, 1) 180ms,
+    opacity 0.65s ease 180ms;
+}
+
+.section-heading-glow::after {
+  width: min(100%, 7.5rem);
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    #f8eee7 0%,
+    #e7b8a8 36%,
+    #b76e79 74%,
+    rgba(183, 110, 121, 0) 100%
+  );
+  transition:
+    transform 0.88s cubic-bezier(0.22, 1, 0.36, 1) 150ms,
+    opacity 0.55s ease 150ms;
+}
+
+@keyframes headingGlowArrival {
+  0% {
+    opacity: 0;
+  }
+  55% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.72;
+  }
+}
+
+.reveal-visible .section-heading-glow::before,
+.section-heading-glow.heading-visible::before {
+  transform: scaleX(1);
+  opacity: 0.72;
+  animation: headingGlowArrival 1.15s cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
+}
+
+.reveal-visible .section-heading-glow::after,
+.section-heading-glow.heading-visible::after {
+  transform: scaleX(1);
+  opacity: 1;
+}
+
 @keyframes cinematicFadeUp {
   from {
     opacity: 0;
@@ -404,9 +480,15 @@
 
   .reveal-base,
   .divider-rose,
-  .skill-card-enter {
+  .skill-card-enter,
+  .section-heading-glow::before,
+  .section-heading-glow::after {
     opacity: 1;
     transform: none;
+  }
+
+  .section-heading-glow::before {
+    opacity: 0.72;
   }
 
   *,
