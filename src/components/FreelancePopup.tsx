@@ -98,12 +98,13 @@ export function FreelancePopup({settings}: FreelancePopupProps) {
 
   return (
     <>
-      {/* Subtle floating "Freelancing" badge so visitors can reopen anytime */}
+      {/* Preserve existing floating badge appearance & position, linking directly to Nexora Labs Creation */}
       {!isOpen && (
-        <button
-          type="button"
-          onClick={() => setIsOpen(true)}
-          aria-label="Open Freelancing Launch Announcement"
+        <a
+          href={safeUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Visit Nexora Labs Creation Freelancing Website"
           className="fixed bottom-5 right-5 z-40 inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#D9A0A7]/38 bg-[#1B0710]/90 px-4 py-2 text-xs font-medium tracking-[0.04em] text-[#F1E5DC] shadow-[0_12px_32px_rgba(0,0,0,0.5)] backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-[#E7B8A8]/70 hover:bg-[#280B18] hover:shadow-[0_16px_38px_rgba(183,110,121,0.22)]"
         >
           <span className="relative flex h-2 w-2" aria-hidden="true">
@@ -112,7 +113,7 @@ export function FreelancePopup({settings}: FreelancePopupProps) {
           </span>
           <Briefcase className="h-3.5 w-3.5 text-[#E7B8A8]" aria-hidden="true" />
           <span>Freelancing</span>
-        </button>
+        </a>
       )}
 
       {/* Non-intrusive 3D Glassmorphism Launch Announcement Modal */}

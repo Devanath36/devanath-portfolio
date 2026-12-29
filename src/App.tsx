@@ -28,13 +28,9 @@ import {
   VERIFIED_PROFILE,
   VERIFIED_SETTINGS,
 } from './data/verifiedPortfolio';
-import {DHubApp} from './freelancing/DHubApp';
-import {isFreelancingPath, usePathname} from './lib/router';
 import type {CertificateItem, ProjectItem} from './types/portfolio';
 
 export default function App() {
-  const {pathname, navigate} = usePathname();
-  const isFreelancingRoute = isFreelancingPath(pathname);
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
   const [previewCertificate, setPreviewCertificate] = useState<CertificateItem | null>(null);
 
@@ -43,7 +39,6 @@ export default function App() {
   const activeSettings = publicData.settings ?? VERIFIED_SETTINGS;
 
   useEffect(() => {
-    if (isFreelancingRoute) return;
     if (activeSettings.siteTitle) {
       document.title = activeSettings.siteTitle;
     }
@@ -51,7 +46,7 @@ export default function App() {
       const meta = document.querySelector('meta[name="description"]');
       if (meta) meta.setAttribute('content', activeSettings.metaDescription);
     }
-  }, [isFreelancingRoute, activeSettings.siteTitle, activeSettings.metaDescription]);
+  }, [activeSettings.siteTitle, activeSettings.metaDescription]);
 
   // Support direct hash-route URLs like "#/skills" by scrolling to the matching section anchor
   useEffect(() => {
@@ -88,16 +83,6 @@ export default function App() {
     [publicData]
   );
 
-  if (isFreelancingRoute) {
-    return (
-      <DHubApp
-        pathname={pathname}
-        onNavigate={navigate}
-        socialLinks={publicData.socialLinks}
-      />
-    );
-  }
-
   return (
     <>
       <div className="relative min-h-screen text-[#F1E5DC]">
@@ -109,7 +94,6 @@ export default function App() {
           brandLabel={activeProfile.brandLabel}
           settings={activeSettings}
           visibility={navVisibility}
-          onNavigate={navigate}
         />
         <main className="relative z-10">
           {/* 1. Home */}
@@ -185,7 +169,6 @@ export default function App() {
           copyrightLabel={activeSettings.copyrightLabel}
           socialLinks={publicData.socialLinks}
           profile={activeProfile}
-          onNavigate={navigate}
         />
         <FreelancePopup settings={activeSettings} />
       </div>

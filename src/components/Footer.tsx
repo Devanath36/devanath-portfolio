@@ -6,10 +6,9 @@ interface FooterProps {
   copyrightLabel: string;
   socialLinks: SocialLink[];
   profile: ProfileData;
-  onNavigate?: (path: string) => void;
 }
 
-const FOOTER_NAV_LINKS: Array<{label: string; href: string; isRoute?: boolean}> = [
+const FOOTER_NAV_LINKS: Array<{label: string; href: string; isExternal?: boolean}> = [
   {label: 'Home', href: '#home'},
   {label: 'About', href: '#about'},
   {label: 'What I Do', href: '#what-i-do'},
@@ -21,7 +20,11 @@ const FOOTER_NAV_LINKS: Array<{label: string; href: string; isRoute?: boolean}> 
   {label: 'Achievements', href: '#achievements'},
   {label: 'Resume', href: '#resume'},
   {label: 'Contact', href: '#contact'},
-  {label: 'Freelancing Website', href: '/freelancing', isRoute: true},
+  {
+    label: 'Freelancing Website',
+    href: 'https://nexora-labs-creation.vercel.app/',
+    isExternal: true,
+  },
 ];
 
 function GithubMark({className = 'h-[18px] w-[18px]'}: {className?: string}) {
@@ -57,7 +60,7 @@ function renderSocialIcon(link: SocialLink) {
   return <ArrowUpRight className="h-[18px] w-[18px]" aria-hidden="true" />;
 }
 
-export function Footer({copyrightLabel, socialLinks, profile, onNavigate}: FooterProps) {
+export function Footer({copyrightLabel, socialLinks, profile}: FooterProps) {
   const displayName = profile.fullName || copyrightLabel;
   const roleLabel = profile.role || 'Futuristic AI Developer';
   const description =
@@ -120,20 +123,8 @@ export function Footer({copyrightLabel, socialLinks, profile, onNavigate}: Foote
                 <li key={link.href}>
                   <a
                     href={link.href}
-                    onClick={(event) => {
-                      if (
-                        link.isRoute &&
-                        onNavigate &&
-                        !event.metaKey &&
-                        !event.ctrlKey &&
-                        !event.shiftKey &&
-                        !event.altKey &&
-                        event.button === 0
-                      ) {
-                        event.preventDefault();
-                        onNavigate(link.href);
-                      }
-                    }}
+                    target={link.isExternal ? '_blank' : undefined}
+                    rel={link.isExternal ? 'noopener noreferrer' : undefined}
                     className="group inline-flex items-center gap-1.5 text-[#CFC0C5] transition-all duration-200 hover:translate-x-0.5 hover:text-[#F4EAE3] whitespace-nowrap"
                   >
                     <span

@@ -17,7 +17,6 @@ interface NavbarProps {
   brandLabel: string;
   settings: SiteSettings;
   visibility: NavVisibility;
-  onNavigate?: (path: string) => void;
 }
 
 interface NavLinkItem {
@@ -25,10 +24,10 @@ interface NavLinkItem {
   label: string;
   href: string;
   sectionRendered: boolean;
-  isRoute?: boolean;
+  isExternal?: boolean;
 }
 
-export function Navbar({brandLabel, settings, visibility, onNavigate}: NavbarProps) {
+export function Navbar({brandLabel, settings, visibility}: NavbarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeId, setActiveId] = useState<string>('home');
@@ -89,9 +88,9 @@ export function Navbar({brandLabel, settings, visibility, onNavigate}: NavbarPro
       {
         id: 'freelancing',
         label: 'Freelancing',
-        href: '/freelancing',
+        href: 'https://nexora-labs-creation.vercel.app/',
         sectionRendered: true,
-        isRoute: true,
+        isExternal: true,
       },
     ],
     [settings, visibility]
@@ -106,7 +105,7 @@ export function Navbar({brandLabel, settings, visibility, onNavigate}: NavbarPro
 
   useEffect(() => {
     const ids = [
-      ...navLinks.filter((l) => l.sectionRendered && !l.isRoute).map((l) => l.id),
+      ...navLinks.filter((l) => l.sectionRendered && !l.isExternal).map((l) => l.id),
       ...(settings.showContact !== false ? ['contact'] : []),
     ];
     const sections = ids
@@ -167,7 +166,7 @@ export function Navbar({brandLabel, settings, visibility, onNavigate}: NavbarPro
           </span>
         </a>
 
-        {/* Zone 2: Section links + Freelancing route in one single horizontal row on xl+ desktop */}
+        {/* Zone 2: Section links + external Freelancing link in one horizontal row on xl+ desktop */}
         <nav
           aria-label="Primary navigation"
           className="hidden xl:flex min-w-0 flex-1 items-center justify-center gap-2.5 2xl:gap-4"
@@ -178,28 +177,17 @@ export function Navbar({brandLabel, settings, visibility, onNavigate}: NavbarPro
               <a
                 key={link.href}
                 href={link.sectionRendered ? link.href : '#home'}
+                target={link.isExternal ? '_blank' : undefined}
+                rel={link.isExternal ? 'noopener noreferrer' : undefined}
                 onClick={(event) => {
                   if (!link.sectionRendered) {
                     event.preventDefault();
-                    return;
-                  }
-                  if (
-                    link.isRoute &&
-                    onNavigate &&
-                    !event.metaKey &&
-                    !event.ctrlKey &&
-                    !event.shiftKey &&
-                    !event.altKey &&
-                    event.button === 0
-                  ) {
-                    event.preventDefault();
-                    onNavigate(link.href);
                   }
                 }}
                 title={
                   link.sectionRendered
-                    ? link.isRoute
-                      ? 'Visit D Hub Studios Freelancing Website'
+                    ? link.isExternal
+                      ? 'Visit Nexora Labs Creation'
                       : link.label
                     : `${link.label} — hidden until verified records are added`
                 }
@@ -266,29 +254,19 @@ export function Navbar({brandLabel, settings, visibility, onNavigate}: NavbarPro
                 <a
                   key={link.href}
                   href={link.sectionRendered ? link.href : '#home'}
+                  target={link.isExternal ? '_blank' : undefined}
+                  rel={link.isExternal ? 'noopener noreferrer' : undefined}
                   onClick={(event) => {
                     if (!link.sectionRendered) {
                       event.preventDefault();
                       return;
                     }
                     setMenuOpen(false);
-                    if (
-                      link.isRoute &&
-                      onNavigate &&
-                      !event.metaKey &&
-                      !event.ctrlKey &&
-                      !event.shiftKey &&
-                      !event.altKey &&
-                      event.button === 0
-                    ) {
-                      event.preventDefault();
-                      onNavigate(link.href);
-                    }
                   }}
                   title={
                     link.sectionRendered
-                      ? link.isRoute
-                        ? 'Visit D Hub Studios Freelancing Website'
+                      ? link.isExternal
+                        ? 'Visit Nexora Labs Creation'
                         : link.label
                       : `${link.label} — hidden until verified records are added`
                   }
