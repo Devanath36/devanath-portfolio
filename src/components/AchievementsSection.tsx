@@ -1,4 +1,4 @@
-import {Award, Calendar, ExternalLink, Trophy} from 'lucide-react';
+import {Award, Calendar, ExternalLink, Sparkles, Trophy} from 'lucide-react';
 import type {AchievementItem} from '../types/portfolio';
 import {Reveal, SectionDivider, TiltCard} from './MotionPrimitives';
 
@@ -32,6 +32,7 @@ export function AchievementsSection({achievements}: AchievementsSectionProps) {
       <div className="mt-11 space-y-6">
         {achievements.map((item, idx) => {
           const hasRank = Boolean(item.rank && item.rank.trim());
+          const hasBadge = Boolean(item.badge && item.badge.trim());
           const hasCertificateImage = Boolean(item.mediaUrl && item.mediaType === 'image');
           const certificateHref = item.proofUrl?.trim() || (hasCertificateImage ? item.mediaUrl?.trim() : '');
 
@@ -44,14 +45,24 @@ export function AchievementsSection({achievements}: AchievementsSectionProps) {
                 borderGlow
                 className="rounded-2xl"
               >
-                <article className="surface-glass group relative overflow-hidden rounded-2xl p-6 sm:p-8 transition-colors duration-300 hover:border-[#E7B8A8]/45">
+                <article
+                  className={`surface-glass group relative overflow-hidden rounded-2xl p-6 sm:p-8 transition-colors duration-300 ${
+                    hasBadge
+                      ? 'border-[#E7B8A8]/48 shadow-[0_18px_52px_-20px_rgba(231,184,168,0.28)] hover:border-[#F4EAE3]/65'
+                      : 'hover:border-[#E7B8A8]/45'
+                  }`}
+                >
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#E7B8A8]/55 to-transparent"
+                    className={`pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent ${
+                      hasBadge ? 'via-[#F4EAE3]/80' : 'via-[#E7B8A8]/55'
+                    } to-transparent`}
                   />
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-[#B76E79]/10 blur-3xl transition-opacity duration-500 group-hover:opacity-100 opacity-60"
+                    className={`pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full blur-3xl transition-opacity duration-500 group-hover:opacity-100 ${
+                      hasBadge ? 'bg-[#E7B8A8]/16 opacity-85' : 'bg-[#B76E79]/10 opacity-60'
+                    }`}
                   />
 
                   <div
@@ -60,12 +71,14 @@ export function AchievementsSection({achievements}: AchievementsSectionProps) {
                     }`}
                   >
                     <div className={hasCertificateImage ? 'lg:col-span-8' : ''}>
-                      {/* Top row: Category & Prominent Rank callout */}
+                      {/* Top row: Category & Prominent Rank / Special Badge callout */}
                       <div className="flex flex-wrap items-start justify-between gap-4">
                         <div className="space-y-1">
                           <p className="inline-flex items-center gap-1.5 text-[13px] font-medium tracking-[0.08em] text-[#E7B8A8]">
                             {hasRank ? (
                               <Trophy className="h-3.5 w-3.5 text-[#E7B8A8]" aria-hidden="true" />
+                            ) : hasBadge ? (
+                              <Sparkles className="h-3.5 w-3.5 text-[#F4EAE3]" aria-hidden="true" />
                             ) : (
                               <Award className="h-3.5 w-3.5 text-[#D9A0A7]" aria-hidden="true" />
                             )}
@@ -86,7 +99,7 @@ export function AchievementsSection({achievements}: AchievementsSectionProps) {
                           )}
                         </div>
 
-                        {hasRank && (
+                        {hasRank ? (
                           <div className="shrink-0 text-left sm:text-right">
                             <p className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-[#D9A0A7]">
                               Secured
@@ -95,6 +108,18 @@ export function AchievementsSection({achievements}: AchievementsSectionProps) {
                               Rank {item.rank}
                             </p>
                           </div>
+                        ) : (
+                          hasBadge && (
+                            <div className="inline-flex shrink-0 items-center gap-2 rounded-full border border-[#E7B8A8]/55 bg-gradient-to-r from-[#4A142B]/90 via-[#350D1E]/95 to-[#4A142B]/90 px-4 py-1.5 shadow-[0_0_24px_-6px_rgba(231,184,168,0.48),inset_0_1px_0_rgba(248,238,231,0.22)]">
+                              <Sparkles
+                                className="h-3.5 w-3.5 shrink-0 text-[#F4EAE3]"
+                                aria-hidden="true"
+                              />
+                              <span className="font-mono text-[11.5px] font-semibold uppercase tracking-[0.12em] text-rose-metallic whitespace-nowrap">
+                                {item.badge}
+                              </span>
+                            </div>
+                          )
                         )}
                       </div>
 
@@ -111,19 +136,45 @@ export function AchievementsSection({achievements}: AchievementsSectionProps) {
                       )}
 
                       {/* Unboxed Metadata grid */}
-                      <dl className="mt-5 grid grid-cols-1 gap-x-6 gap-y-3 border-t border-[#B76E79]/20 pt-4 text-[14px] sm:grid-cols-2 lg:grid-cols-3">
+                      <dl className="mt-5 grid grid-cols-1 gap-x-6 gap-y-3 border-t border-[#B76E79]/20 pt-4 text-[14px] sm:grid-cols-2 lg:grid-cols-4">
                         {item.event && (
                           <div>
                             <dt className="text-[12px] font-medium tracking-[0.06em] text-[#D9A0A7]">
-                              Event
+                              {hasRank || item.category === 'Activity' ? 'Event' : 'Program'}
                             </dt>
                             <dd className="mt-1 text-[#F1E5DC]/92">{item.event}</dd>
+                          </div>
+                        )}
+                        {item.audience && (
+                          <div>
+                            <dt className="text-[12px] font-medium tracking-[0.06em] text-[#D9A0A7]">
+                              Audience
+                            </dt>
+                            <dd className="mt-1 text-[#F1E5DC]/92">{item.audience}</dd>
+                          </div>
+                        )}
+                        {item.round && (
+                          <div>
+                            <dt className="text-[12px] font-medium tracking-[0.06em] text-[#D9A0A7]">
+                              Round
+                            </dt>
+                            <dd className="mt-1 text-[#F1E5DC]/92">{item.round}</dd>
                           </div>
                         )}
                         {item.date && (
                           <div>
                             <dt className="text-[12px] font-medium tracking-[0.06em] text-[#D9A0A7]">
-                              {item.event ? 'Contest Date' : 'Date'}
+                              {hasRank
+                                ? 'Contest Date'
+                                : item.category === 'Hackathon'
+                                  ? 'Event Date'
+                                  : item.category === 'Workshop'
+                                    ? 'Completion Date'
+                                    : item.category === 'Activity'
+                                      ? 'Participation Date'
+                                      : item.event
+                                        ? 'Period'
+                                        : 'Date'}
                             </dt>
                             <dd className="mt-1 inline-flex items-center gap-1.5 font-mono text-[13.5px] tabular-nums text-[#E7B8A8]">
                               <Calendar className="h-3.5 w-3.5 shrink-0 text-[#D9A0A7]" aria-hidden="true" />
@@ -141,6 +192,49 @@ export function AchievementsSection({achievements}: AchievementsSectionProps) {
                             </dd>
                           </div>
                         )}
+                        {item.speaker && (
+                          <div className="sm:col-span-2">
+                            <dt className="text-[12px] font-medium tracking-[0.06em] text-[#D9A0A7]">
+                              Speaker
+                            </dt>
+                            <dd className="mt-1 text-[#F1E5DC]/95">
+                              <span>{item.speaker}</span>
+                              {item.speakerRole && (
+                                <span className="mt-0.5 block text-[13px] leading-[1.45] text-[#CBBAC0]">
+                                  {item.speakerRole}
+                                </span>
+                              )}
+                            </dd>
+                          </div>
+                        )}
+                        {item.toolsUsed && item.toolsUsed.length > 0 && (
+                          <div className="sm:col-span-2">
+                            <dt className="text-[12px] font-medium tracking-[0.06em] text-[#D9A0A7]">
+                              Tools Used
+                            </dt>
+                            <dd className="mt-1 text-[#F1E5DC]/92">
+                              {item.toolsUsed.join(' · ')}
+                            </dd>
+                          </div>
+                        )}
+                        {item.outcome && (
+                          <div className="sm:col-span-2 lg:col-span-4">
+                            <dt className="text-[12px] font-medium tracking-[0.06em] text-[#D9A0A7]">
+                              Outcome
+                            </dt>
+                            <dd className="mt-1 text-[#F1E5DC]/92">{item.outcome}</dd>
+                          </div>
+                        )}
+                        {item.credentialId && (
+                          <div>
+                            <dt className="text-[12px] font-medium tracking-[0.06em] text-[#D9A0A7]">
+                              Credential ID
+                            </dt>
+                            <dd className="mt-1 font-mono text-[13.5px] tabular-nums text-[#F1E5DC]/92 break-all">
+                              {item.credentialId}
+                            </dd>
+                          </div>
+                        )}
                       </dl>
 
                       {/* Action button */}
@@ -149,7 +243,7 @@ export function AchievementsSection({achievements}: AchievementsSectionProps) {
                           <a
                             href={certificateHref}
                             target="_blank"
-                            rel="noreferrer noopener"
+                            rel="noopener noreferrer"
                             className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#D9A0A7] via-[#E7B8A8] to-[#B76E79] px-5 py-2.5 text-[14px] font-semibold text-[#1A060F] shadow-[0_10px_28px_-10px_rgba(183,110,121,0.55)] transition-all hover:brightness-105 whitespace-nowrap"
                           >
                             View Certificate
@@ -164,7 +258,7 @@ export function AchievementsSection({achievements}: AchievementsSectionProps) {
                         <a
                           href={certificateHref || item.mediaUrl}
                           target="_blank"
-                          rel="noreferrer noopener"
+                          rel="noopener noreferrer"
                           aria-label={`Open full certificate for ${item.event || item.title}`}
                           className="group/cert block overflow-hidden rounded-xl border border-[#D9A0A7]/28 bg-[#12040A]/90 p-2 transition-colors duration-300 hover:border-[#E7B8A8]/65"
                         >

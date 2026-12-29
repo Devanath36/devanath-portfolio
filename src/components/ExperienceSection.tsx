@@ -215,6 +215,11 @@ export function ExperienceSection({
                 const hasCertificateMetadata = Boolean(
                   item.certificateProvider ||
                     item.internshipType ||
+                    item.program ||
+                    item.duration ||
+                    item.projectTitle ||
+                    item.domain ||
+                    item.performance ||
                     item.certificateIssueDate ||
                     item.certificateNumber ||
                     item.certificateTitle
@@ -302,7 +307,7 @@ export function ExperienceSection({
                                   </span>
                                   {isLearning && (
                                     <span className="tracking-normal text-[#CBBAC0]">
-                                      · Learning record (not employment)
+                                      · Learning Program (Not Employment)
                                     </span>
                                   )}
                                 </p>
@@ -329,17 +334,23 @@ export function ExperienceSection({
                               </p>
 
                               {item.status && (
-                                <p
-                                  className={`font-medium ${
-                                    isOngoing
-                                      ? 'text-[#E7B8A8]'
-                                      : isCompleted
-                                        ? 'text-[#A8DFC1]'
-                                        : 'text-[#CBBAC0]'
-                                  }`}
-                                >
-                                  {item.status}
-                                </p>
+                                isOngoing ? (
+                                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E7B8A8]/55 bg-gradient-to-r from-[#4A142B]/85 to-[#2D0A18]/90 px-3 py-0.5 font-mono text-[11.5px] font-semibold uppercase tracking-[0.12em] text-[#F4EAE3] shadow-[0_0_20px_-6px_rgba(231,184,168,0.45)]">
+                                    <span
+                                      aria-hidden="true"
+                                      className="h-1.5 w-1.5 rounded-full bg-[#E7B8A8]"
+                                    />
+                                    {item.status}
+                                  </span>
+                                ) : (
+                                  <p
+                                    className={`font-medium ${
+                                      isCompleted ? 'text-[#A8DFC1]' : 'text-[#CBBAC0]'
+                                    }`}
+                                  >
+                                    {item.status}
+                                  </p>
+                                )
                               )}
 
                               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[#CBBAC0] sm:justify-end">
@@ -369,10 +380,40 @@ export function ExperienceSection({
                           {/* Verified Internship & Certificate Metadata (unboxed definition list) */}
                           {hasCertificateMetadata && (
                             <dl className="mt-6 grid grid-cols-1 gap-x-6 gap-y-4 border-t border-[#B76E79]/18 pt-5 sm:grid-cols-2 lg:grid-cols-3">
+                              {item.program && (
+                                <div>
+                                  <dt className="text-[12.5px] font-medium tracking-[0.06em] text-[#D9A0A7]">
+                                    Program
+                                  </dt>
+                                  <dd className="mt-1 text-[15px] text-[#F4EAE3]">
+                                    {item.program}
+                                  </dd>
+                                </div>
+                              )}
+                              {item.duration && (
+                                <div>
+                                  <dt className="text-[12.5px] font-medium tracking-[0.06em] text-[#D9A0A7]">
+                                    Duration
+                                  </dt>
+                                  <dd className="mt-1 text-[15px] text-[#F1E5DC]/92">
+                                    {item.duration}
+                                  </dd>
+                                </div>
+                              )}
+                              {item.performance && (
+                                <div>
+                                  <dt className="text-[12.5px] font-medium tracking-[0.06em] text-[#D9A0A7]">
+                                    Performance
+                                  </dt>
+                                  <dd className="mt-1 font-semibold text-rose-metallic text-[15px]">
+                                    {item.performance}
+                                  </dd>
+                                </div>
+                              )}
                               {item.certificateProvider && (
                                 <div>
                                   <dt className="text-[12.5px] font-medium tracking-[0.06em] text-[#D9A0A7]">
-                                    Certificate Provider
+                                    Industry Partner
                                   </dt>
                                   <dd className="mt-1 text-[15px] text-[#F1E5DC]/92">
                                     {item.certificateProvider}
@@ -386,6 +427,26 @@ export function ExperienceSection({
                                   </dt>
                                   <dd className="mt-1 text-[15px] text-[#F1E5DC]/92">
                                     {item.internshipType}
+                                  </dd>
+                                </div>
+                              )}
+                              {item.domain && (
+                                <div>
+                                  <dt className="text-[12.5px] font-medium tracking-[0.06em] text-[#D9A0A7]">
+                                    Domain
+                                  </dt>
+                                  <dd className="mt-1 text-[15px] text-[#F1E5DC]/92">
+                                    {item.domain}
+                                  </dd>
+                                </div>
+                              )}
+                              {item.projectTitle && (
+                                <div className="sm:col-span-2">
+                                  <dt className="text-[12.5px] font-medium tracking-[0.06em] text-[#D9A0A7]">
+                                    Project Title
+                                  </dt>
+                                  <dd className="mt-1 text-[15px] text-[#F4EAE3]">
+                                    {item.projectTitle}
                                   </dd>
                                 </div>
                               )}
@@ -497,42 +558,46 @@ export function ExperienceSection({
                           {/* Supporting Certificate / Document footer */}
                           {(item.documentUrl ||
                             relatedCerts.length > 0 ||
-                            hasCertificateMetadata ||
-                            !hasDetails) && (
+                            (!isLearning && (hasCertificateMetadata || !hasDetails))) && (
                             <div className="mt-6 flex flex-col gap-3 border-t border-[#B76E79]/16 pt-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
                               <div className="flex flex-wrap items-center gap-4 text-xs">
-                                {item.documentUrl && item.documentType !== 'image' && onPreviewCertificate && (
-                                  <button
-                                    type="button"
-                                    onClick={() => onPreviewCertificate(toPreviewCertItem(item))}
-                                    className="inline-flex cursor-pointer items-center gap-1.5 font-medium text-[#E7B8A8] hover:text-[#F1E5DC] transition-colors whitespace-nowrap"
-                                  >
-                                    <FileText className="h-3.5 w-3.5" aria-hidden={true} />
-                                    Preview Certificate
-                                  </button>
-                                )}
-
                                 {item.documentUrl && (
                                   <a
                                     href={item.documentUrl}
                                     target="_blank"
-                                    rel="noreferrer noopener"
+                                    rel="noopener noreferrer"
+                                    className="group/btn inline-flex min-h-[42px] items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#D9A0A7] via-[#E7B8A8] to-[#B76E79] px-5 py-2 text-[13.5px] font-semibold text-[#1A060F] shadow-[0_10px_24px_-10px_rgba(183,110,121,0.55)] transition-all hover:-translate-y-0.5 hover:brightness-105 whitespace-nowrap"
+                                  >
+                                    <span>View Certificate</span>
+                                    <ExternalLink
+                                      className="h-3.5 w-3.5 transition-transform duration-200 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5"
+                                      aria-hidden="true"
+                                    />
+                                  </a>
+                                )}
+
+                                {item.documentUrl && item.documentType === 'pdf' && onPreviewCertificate && (
+                                  <button
+                                    type="button"
+                                    onClick={() => onPreviewCertificate(toPreviewCertItem(item))}
+                                    className="inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-2 rounded-full border border-[#D9A0A7]/42 bg-[#220914]/65 px-5 py-2 text-[13.5px] font-medium text-[#F1E5DC] transition-colors hover:border-[#E7B8A8] hover:bg-[#390D20]/75 whitespace-nowrap"
+                                  >
+                                    <FileText className="h-4 w-4 text-[#E7B8A8]" aria-hidden={true} />
+                                    <span>Preview PDF</span>
+                                  </button>
+                                )}
+
+                                {item.documentUrl && item.documentType === 'pdf' && (
+                                  <a
+                                    href={item.documentUrl}
                                     download={
-                                      item.documentType === 'pdf'
-                                        ? item.documentFileName ||
-                                          `${item.organization.replace(/\s+/g, '_')}_Certificate.pdf`
-                                        : undefined
+                                      item.documentFileName ||
+                                      `${item.organization.replace(/\s+/g, '_')}_Certificate.pdf`
                                     }
                                     className="inline-flex items-center gap-1.5 font-medium text-[#D9A0A7] hover:text-[#F1E5DC] transition-colors whitespace-nowrap"
                                   >
-                                    {item.documentType === 'pdf' ? (
-                                      <Download className="h-3.5 w-3.5" aria-hidden={true} />
-                                    ) : (
-                                      <ExternalLink className="h-3.5 w-3.5" aria-hidden={true} />
-                                    )}
-                                    {item.documentType === 'pdf'
-                                      ? 'Download Document'
-                                      : 'View Supporting Document'}
+                                    <Download className="h-3.5 w-3.5" aria-hidden={true} />
+                                    <span>Download PDF</span>
                                   </a>
                                 )}
 

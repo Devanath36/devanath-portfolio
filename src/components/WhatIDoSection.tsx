@@ -380,7 +380,10 @@ export function WhatIDoSection({items}: WhatIDoSectionProps) {
               >
                 <TiltCard
                   borderGlow
-                  maxTilt={isWideCapstone ? 1.4 : isFeatured ? 2.1 : 2.6}
+                  maxTilt={isWideCapstone ? 2.6 : isFeatured ? 4.2 : 5.4}
+                  liftPx={6}
+                  scaleHover={1.016}
+                  perspective={860}
                   className="surface-bento group h-full rounded-2xl"
                   innerClassName="justify-between p-6 sm:p-7 lg:p-8"
                 >

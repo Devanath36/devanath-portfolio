@@ -139,7 +139,9 @@ export function EducationSection({education}: EducationSectionProps) {
                               </h3>
                               {item.department && (
                                 <p className="mt-1 text-[15px] font-medium text-[#E7B8A8]">
-                                  Specialization: {item.department}
+                                  {item.department.toLowerCase().startsWith('department ')
+                                    ? `Department: ${item.department}`
+                                    : `Specialization: ${item.department}`}
                                 </p>
                               )}
                             </div>

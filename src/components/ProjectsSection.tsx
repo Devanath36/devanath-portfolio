@@ -13,7 +13,7 @@ function ProjectThumbnail({project}: {project: ProjectItem}) {
 
   if (!project.coverImageUrl || failed) {
     return (
-      <div className="flex aspect-[16/10] w-full flex-col items-center justify-center bg-gradient-to-br from-[#390D20] to-[#100B10] px-6 text-center">
+      <div className="flex aspect-[16/9] w-full flex-col items-center justify-center rounded-t-2xl bg-gradient-to-br from-[#390D20] to-[#100B10] px-6 text-center">
         <Layers className="h-8 w-8 text-[#B76E79]" aria-hidden="true" />
         <p className="mt-3 font-editorial text-lg text-[#F1E5DC]">{project.title}</p>
       </div>
@@ -21,18 +21,19 @@ function ProjectThumbnail({project}: {project: ProjectItem}) {
   }
 
   return (
-    <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#1D0711]">
+    <div className="relative aspect-[16/9] w-full overflow-hidden rounded-t-2xl bg-[#14060c]">
       <img
         src={project.coverImageUrl}
         alt={project.coverImageAlt || project.title}
         loading="lazy"
+        decoding="async"
         referrerPolicy="no-referrer"
         onError={() => setFailed(true)}
-        className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+        className="h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.045]"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#1D0711]/85 to-transparent"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#190710]/70 to-transparent"
       />
     </div>
   );
@@ -134,7 +135,7 @@ export function ProjectsSection({projects, onSelectProject}: ProjectsSectionProp
         <div
           id="projects-grid-panel"
           role="tabpanel"
-          className="mt-10 grid grid-cols-1 gap-7 lg:grid-cols-2"
+          className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-7"
         >
           {filteredProjects.map((project, index) => {
             const shotCount = project.screenshots?.length ?? 0;
@@ -142,10 +143,10 @@ export function ProjectsSection({projects, onSelectProject}: ProjectsSectionProp
             return (
               <Reveal key={project.id} variant="scale" delayMs={index * 80}>
                 <TiltCard
-                  maxTilt={3.4}
+                  maxTilt={3.8}
                   liftPx={5}
-                  scaleHover={1.012}
-                  perspective={1050}
+                  scaleHover={1.014}
+                  perspective={960}
                   borderGlow
                   onClick={() => onSelectProject(project)}
                   className="surface-glass group flex h-full cursor-pointer flex-col rounded-2xl hover:border-[#D9A0A7]/38"
@@ -156,13 +157,13 @@ export function ProjectsSection({projects, onSelectProject}: ProjectsSectionProp
                       event.stopPropagation();
                       onSelectProject(project);
                     }}
-                    className="block w-full text-left focus-visible:outline-offset-[-2px]"
+                    className="block w-full overflow-hidden rounded-t-2xl text-left focus-visible:outline-offset-[-2px]"
                     aria-label={`View case study for ${project.title}`}
                   >
                     <ProjectThumbnail project={project} />
                   </button>
 
-                  <div className="flex flex-1 flex-col p-6 sm:p-7">
+                  <div className="flex flex-1 flex-col p-5 sm:p-6">
                     <div className="flex flex-wrap items-baseline justify-between gap-4 text-[13.5px]">
                       <p className="text-[#D9A0A7] tracking-[0.02em]">
                         <span>{project.category}</span>
@@ -223,39 +224,41 @@ export function ProjectsSection({projects, onSelectProject}: ProjectsSectionProp
                       </p>
                     )}
 
-                    <div className="mt-auto pt-6">
-                      <div className="flex flex-wrap items-center gap-5 border-t border-[#B76E79]/20 pt-4 text-[14.5px]">
-                        {project.liveUrl && (
-                          <a
-                            href={project.liveUrl}
-                            target="_blank"
-                            rel="noreferrer noopener"
-                            onClick={(event) => event.stopPropagation()}
-                            className="inline-flex items-center gap-1.5 font-medium text-[#F4EAE3] hover:text-[#E7B8A8] transition-colors whitespace-nowrap shrink-0"
-                          >
-                            Live Demo
-                            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                          </a>
-                        )}
-                        {project.sourceUrl && (
-                          <a
-                            href={project.sourceUrl}
-                            target="_blank"
-                            rel="noreferrer noopener"
-                            onClick={(event) => event.stopPropagation()}
-                            className="inline-flex items-center gap-1.5 text-[#CBBAC0] hover:text-[#F4EAE3] transition-colors whitespace-nowrap shrink-0"
-                          >
-                            <FolderGit2 className="h-4 w-4" aria-hidden="true" />
-                            GitHub
-                          </a>
-                        )}
+                    <div className="mt-auto pt-5">
+                      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5 border-t border-[#B76E79]/20 pt-4 text-[13.5px]">
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                          {project.liveUrl && (
+                            <a
+                              href={project.liveUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={(event) => event.stopPropagation()}
+                              className="inline-flex items-center gap-1 font-medium text-[#F4EAE3] hover:text-[#E7B8A8] transition-colors whitespace-nowrap shrink-0"
+                            >
+                              Live Demo
+                              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                            </a>
+                          )}
+                          {project.sourceUrl && (
+                            <a
+                              href={project.sourceUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={(event) => event.stopPropagation()}
+                              className="inline-flex items-center gap-1 text-[#CBBAC0] hover:text-[#F4EAE3] transition-colors whitespace-nowrap shrink-0"
+                            >
+                              <FolderGit2 className="h-3.5 w-3.5" aria-hidden="true" />
+                              GitHub
+                            </a>
+                          )}
+                        </div>
                         <button
                           type="button"
                           onClick={(event) => {
                             event.stopPropagation();
                             onSelectProject(project);
                           }}
-                          className="ml-auto cursor-pointer text-[14px] font-medium tracking-[0.02em] text-[#E7B8A8] hover:text-[#F8EEE7] transition-colors whitespace-nowrap shrink-0"
+                          className="cursor-pointer text-[13.5px] font-medium tracking-[0.015em] text-[#E7B8A8] hover:text-[#F8EEE7] transition-colors whitespace-nowrap shrink-0"
                         >
                           Read Case Study
                         </button>

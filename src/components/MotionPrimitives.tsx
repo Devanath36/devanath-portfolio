@@ -239,12 +239,16 @@ export function TiltCard({
       if (borderGlow) {
         el.style.setProperty('--glow-x', `${s.currentPx.toFixed(1)}px`);
         el.style.setProperty('--glow-y', `${s.currentPy.toFixed(1)}px`);
+        const normX = s.width > 0 ? s.currentPx / s.width - 0.5 : 0;
+        const normY = s.height > 0 ? s.currentPy / s.height - 0.5 : 0;
+        el.style.setProperty('--parallax-x', `${(normX * 14).toFixed(2)}px`);
+        el.style.setProperty('--parallax-y', `${(normY * 14).toFixed(2)}px`);
       }
 
       if (sheenRef.current) {
         sheenRef.current.style.background = borderGlow
-          ? `radial-gradient(460px circle at ${s.currentPx.toFixed(1)}px ${s.currentPy.toFixed(1)}px, rgba(231, 184, 168, 0.15), rgba(183, 110, 121, 0.06) 38%, transparent 65%)`
-          : `radial-gradient(380px circle at ${s.currentPx.toFixed(1)}px ${s.currentPy.toFixed(1)}px, rgba(241, 229, 220, 0.13), rgba(217, 160, 167, 0.06) 36%, transparent 62%)`;
+          ? `radial-gradient(240px circle at ${s.currentPx.toFixed(1)}px ${s.currentPy.toFixed(1)}px, rgba(248, 238, 231, 0.2), rgba(231, 184, 168, 0.1) 42%, transparent 72%), radial-gradient(560px circle at ${s.currentPx.toFixed(1)}px ${s.currentPy.toFixed(1)}px, rgba(183, 110, 121, 0.18), rgba(100, 26, 54, 0.08) 44%, transparent 74%)`
+          : `radial-gradient(380px circle at ${s.currentPx.toFixed(1)}px ${s.currentPy.toFixed(1)}px, rgba(241, 229, 220, 0.14), rgba(217, 160, 167, 0.06) 36%, transparent 62%)`;
       }
 
       const settled =
@@ -264,6 +268,8 @@ export function TiltCard({
         s.currentPy = s.targetPy;
         if (!s.hovering) {
           el.style.transform = '';
+          el.style.setProperty('--parallax-x', '0px');
+          el.style.setProperty('--parallax-y', '0px');
           el.classList.remove('is-tilting');
         }
         s.rafId = 0;
