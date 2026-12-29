@@ -17,6 +17,7 @@ interface NavbarProps {
   brandLabel: string;
   settings: SiteSettings;
   visibility: NavVisibility;
+  onNavigate?: (path: string) => void;
 }
 
 interface NavLinkItem {
@@ -24,14 +25,15 @@ interface NavLinkItem {
   label: string;
   href: string;
   sectionRendered: boolean;
+  isRoute?: boolean;
 }
 
-export function Navbar({brandLabel, settings, visibility}: NavbarProps) {
+export function Navbar({brandLabel, settings, visibility, onNavigate}: NavbarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeId, setActiveId] = useState<string>('home');
 
-  // 10 inline navigation items + prominent Contact Me button (11 total)
+  // 11 inline navigation items (incl. Freelancing route) + prominent Contact Me button
   const navLinks = useMemo<NavLinkItem[]>(
     () => [
       {id: 'home', label: 'Home', href: '#home', sectionRendered: settings.showHero !== false},
@@ -84,6 +86,13 @@ export function Navbar({brandLabel, settings, visibility}: NavbarProps) {
         href: '#resume',
         sectionRendered: settings.showResume !== false,
       },
+      {
+        id: 'freelancing',
+        label: 'Freelancing',
+        href: '/freelancing',
+        sectionRendered: true,
+        isRoute: true,
+      },
     ],
     [settings, visibility]
   );
@@ -97,7 +106,7 @@ export function Navbar({brandLabel, settings, visibility}: NavbarProps) {
 
   useEffect(() => {
     const ids = [
-      ...navLinks.filter((l) => l.sectionRendered).map((l) => l.id),
+      ...navLinks.filter((l) => l.sectionRendered && !l.isRoute).map((l) => l.id),
       ...(settings.showContact !== false ? ['contact'] : []),
     ];
     const sections = ids
@@ -158,10 +167,10 @@ export function Navbar({brandLabel, settings, visibility}: NavbarProps) {
           </span>
         </a>
 
-        {/* Zone 2: 10 section links in one single horizontal row on xl+ desktop */}
+        {/* Zone 2: Section links + Freelancing route in one single horizontal row on xl+ desktop */}
         <nav
           aria-label="Primary navigation"
-          className="hidden xl:flex min-w-0 flex-1 items-center justify-center gap-3.5 2xl:gap-5"
+          className="hidden xl:flex min-w-0 flex-1 items-center justify-center gap-2.5 2xl:gap-4"
         >
           {navLinks.map((link) => {
             const isActive = activeId === link.id;
@@ -172,16 +181,31 @@ export function Navbar({brandLabel, settings, visibility}: NavbarProps) {
                 onClick={(event) => {
                   if (!link.sectionRendered) {
                     event.preventDefault();
+                    return;
+                  }
+                  if (
+                    link.isRoute &&
+                    onNavigate &&
+                    !event.metaKey &&
+                    !event.ctrlKey &&
+                    !event.shiftKey &&
+                    !event.altKey &&
+                    event.button === 0
+                  ) {
+                    event.preventDefault();
+                    onNavigate(link.href);
                   }
                 }}
                 title={
                   link.sectionRendered
-                    ? link.label
+                    ? link.isRoute
+                      ? 'Visit D Hub Studios Freelancing Website'
+                      : link.label
                     : `${link.label} — hidden until verified records are added`
                 }
                 aria-current={isActive ? 'true' : undefined}
                 aria-disabled={!link.sectionRendered ? 'true' : undefined}
-                className={`relative py-1 text-[13.5px] 2xl:text-[14.5px] font-medium tracking-[0.01em] transition-colors duration-200 whitespace-nowrap shrink-0 ${
+                className={`group relative py-1 text-[13px] 2xl:text-[14px] font-medium tracking-[0.01em] transition-colors duration-200 whitespace-nowrap shrink-0 ${
                   isActive
                     ? 'text-[#E7B8A8]'
                     : link.sectionRendered
@@ -193,7 +217,11 @@ export function Navbar({brandLabel, settings, visibility}: NavbarProps) {
                 <span
                   aria-hidden="true"
                   className={`absolute inset-x-0 -bottom-0.5 h-px bg-gradient-to-r from-[#D9A0A7] to-[#E7B8A8] transition-transform duration-200 origin-center ${
-                    isActive ? 'scale-x-100' : 'scale-x-0'
+                    isActive
+                      ? 'scale-x-100'
+                      : link.sectionRendered
+                        ? 'scale-x-0 group-hover:scale-x-100'
+                        : 'scale-x-0'
                   }`}
                 />
               </a>
@@ -244,10 +272,24 @@ export function Navbar({brandLabel, settings, visibility}: NavbarProps) {
                       return;
                     }
                     setMenuOpen(false);
+                    if (
+                      link.isRoute &&
+                      onNavigate &&
+                      !event.metaKey &&
+                      !event.ctrlKey &&
+                      !event.shiftKey &&
+                      !event.altKey &&
+                      event.button === 0
+                    ) {
+                      event.preventDefault();
+                      onNavigate(link.href);
+                    }
                   }}
                   title={
                     link.sectionRendered
-                      ? link.label
+                      ? link.isRoute
+                        ? 'Visit D Hub Studios Freelancing Website'
+                        : link.label
                       : `${link.label} — hidden until verified records are added`
                   }
                   aria-current={isActive ? 'true' : undefined}

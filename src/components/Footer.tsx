@@ -6,9 +6,10 @@ interface FooterProps {
   copyrightLabel: string;
   socialLinks: SocialLink[];
   profile: ProfileData;
+  onNavigate?: (path: string) => void;
 }
 
-const FOOTER_NAV_LINKS = [
+const FOOTER_NAV_LINKS: Array<{label: string; href: string; isRoute?: boolean}> = [
   {label: 'Home', href: '#home'},
   {label: 'About', href: '#about'},
   {label: 'What I Do', href: '#what-i-do'},
@@ -20,6 +21,7 @@ const FOOTER_NAV_LINKS = [
   {label: 'Achievements', href: '#achievements'},
   {label: 'Resume', href: '#resume'},
   {label: 'Contact', href: '#contact'},
+  {label: 'Freelancing Website', href: '/freelancing', isRoute: true},
 ];
 
 function GithubMark({className = 'h-[18px] w-[18px]'}: {className?: string}) {
@@ -55,7 +57,7 @@ function renderSocialIcon(link: SocialLink) {
   return <ArrowUpRight className="h-[18px] w-[18px]" aria-hidden="true" />;
 }
 
-export function Footer({copyrightLabel, socialLinks, profile}: FooterProps) {
+export function Footer({copyrightLabel, socialLinks, profile, onNavigate}: FooterProps) {
   const displayName = profile.fullName || copyrightLabel;
   const roleLabel = profile.role || 'Futuristic AI Developer';
   const description =
@@ -118,6 +120,20 @@ export function Footer({copyrightLabel, socialLinks, profile}: FooterProps) {
                 <li key={link.href}>
                   <a
                     href={link.href}
+                    onClick={(event) => {
+                      if (
+                        link.isRoute &&
+                        onNavigate &&
+                        !event.metaKey &&
+                        !event.ctrlKey &&
+                        !event.shiftKey &&
+                        !event.altKey &&
+                        event.button === 0
+                      ) {
+                        event.preventDefault();
+                        onNavigate(link.href);
+                      }
+                    }}
                     className="group inline-flex items-center gap-1.5 text-[#CFC0C5] transition-all duration-200 hover:translate-x-0.5 hover:text-[#F4EAE3] whitespace-nowrap"
                   >
                     <span

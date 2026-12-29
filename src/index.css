@@ -673,3 +673,102 @@
   transform: scale(1.08);
   filter: drop-shadow(0 0 8px rgba(231, 184, 168, 0.56));
 }
+
+/* ============================================================================
+   D Hub Studios — Isolated Obsidian & Copper Design System (/freelancing/*)
+   ============================================================================ */
+
+.font-dhub {
+  font-family: "Bricolage Grotesque", "DM Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
+.dhub-shell {
+  background-color: #0b0b0d;
+  color: #f2efe9;
+  font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
+.dhub-copper-text {
+  background: linear-gradient(120deg, #f3d2b3 0%, #d8925e 48%, #b36634 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.dhub-card {
+  position: relative;
+  background: linear-gradient(160deg, rgba(22, 22, 27, 0.94) 0%, rgba(13, 13, 16, 0.98) 100%);
+  border: 1px solid rgba(242, 239, 233, 0.085);
+  box-shadow: inset 0 1px 0 rgba(242, 239, 233, 0.055);
+  transition:
+    border-color 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dhub-card:hover {
+  border-color: rgba(200, 125, 75, 0.38);
+  box-shadow:
+    0 18px 42px -24px rgba(0, 0, 0, 0.92),
+    0 0 0 1px rgba(200, 125, 75, 0.08),
+    inset 0 1px 0 rgba(232, 180, 141, 0.14);
+}
+
+.dhub-spot-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.dhub-spot-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 320ms ease;
+  background: radial-gradient(
+    360px circle at var(--dhub-mx, 50%) var(--dhub-my, 50%),
+    rgba(200, 125, 75, 0.16),
+    rgba(200, 125, 75, 0.03) 42%,
+    transparent 70%
+  );
+}
+
+.dhub-spot-card:hover::before {
+  opacity: 1;
+}
+
+@keyframes dhubFadeUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.dhub-enter {
+  animation: dhubFadeUp 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.dhub-grid-backdrop {
+  background-image:
+    linear-gradient(rgba(242, 239, 233, 0.028) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(242, 239, 233, 0.028) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 35%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 35%, transparent 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dhub-enter {
+    animation: none;
+  }
+  .dhub-card,
+  .dhub-spot-card::before {
+    transition: none;
+  }
+}
+
