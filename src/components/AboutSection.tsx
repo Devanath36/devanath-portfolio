@@ -1,5 +1,5 @@
 import {ArrowDownRight, BrainCircuit, Code2, GraduationCap, MapPin, User} from 'lucide-react';
-import {useEffect, useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import {VERIFIED_AREAS_OF_INTEREST} from '../data/verifiedPortfolio';
 import type {EducationItem, ProfileData} from '../types/portfolio';
 import {Reveal, SectionDivider, TiltCard} from './MotionPrimitives';
@@ -13,6 +13,81 @@ interface AboutSectionProps {
   experienceCount?: number;
 }
 
+interface LiveCounterProps {
+  target: number;
+  isInView: boolean;
+  durationMs?: number;
+  delayMs?: number;
+}
+
+function LiveCounter({
+  target,
+  isInView,
+  durationMs = 1000,
+  delayMs = 0,
+}: LiveCounterProps) {
+  const safeTarget = Math.max(0, Math.round(target));
+  const [display, setDisplay] = useState<number>(0);
+  const currentRef = useRef<number>(0);
+
+  useEffect(() => {
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (prefersReduced) {
+      currentRef.current = safeTarget;
+      setDisplay(safeTarget);
+      return;
+    }
+
+    if (!isInView) return;
+
+    const startValue = currentRef.current;
+    if (startValue === safeTarget) {
+      setDisplay(safeTarget);
+      return;
+    }
+
+    let rafId = 0;
+    let delayTimer = 0;
+
+    const run = () => {
+      const startTime = performance.now();
+      const delta = safeTarget - startValue;
+
+      const tick = (now: number) => {
+        const progress = Math.min((now - startTime) / durationMs, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const nextVal = Math.round(startValue + delta * eased);
+        currentRef.current = nextVal;
+        setDisplay(nextVal);
+        if (progress < 1) {
+          rafId = window.requestAnimationFrame(tick);
+        } else {
+          currentRef.current = safeTarget;
+          setDisplay(safeTarget);
+        }
+      };
+
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    if (delayMs > 0 && startValue === 0) {
+      delayTimer = window.setTimeout(run, delayMs);
+    } else {
+      run();
+    }
+
+    return () => {
+      window.clearTimeout(delayTimer);
+      window.cancelAnimationFrame(rafId);
+    };
+  }, [safeTarget, isInView, durationMs, delayMs]);
+
+  return <span>{display}</span>;
+}
+
 export function AboutSection({
   profile,
   education,
@@ -22,14 +97,53 @@ export function AboutSection({
   experienceCount = 0,
 }: AboutSectionProps) {
   const [imageError, setImageError] = useState(false);
+  const [statsInView, setStatsInView] = useState(false);
+  const statsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setImageError(false);
   }, [profile.portraitUrl]);
 
+  useEffect(() => {
+    const node = statsRef.current;
+    if (!node) return;
+
+    if (
+      typeof window === 'undefined' ||
+      typeof IntersectionObserver === 'undefined' ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      setStatsInView(true);
+      return;
+    }
+
+    const rect = node.getBoundingClientRect();
+    if (rect.top < window.innerHeight * 0.94 && rect.bottom > 0) {
+      setStatsInView(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setStatsInView(true);
+          observer.disconnect();
+        }
+      },
+      {threshold: 0.2}
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
   const showImage = Boolean(profile.portraitUrl) && !imageError;
   const currentStudy = showEducation && education.length > 0 ? education[0] : null;
-  const hasStats = projectCount > 0 || skillsCount > 0 || experienceCount > 0;
+  const liveStats = [
+    {label: 'Published Projects', value: projectCount, durationMs: 950, delayMs: 60},
+    {label: 'Tracked Skills', value: skillsCount, durationMs: 1150, delayMs: 140},
+    {label: 'Experience Records', value: experienceCount, durationMs: 950, delayMs: 220},
+  ].filter((stat) => stat.value > 0);
+  const hasStats = liveStats.length > 0;
 
   return (
     <section
@@ -243,57 +357,76 @@ export function AboutSection({
                 </TiltCard>
               </div>
             </Reveal>
+          </div>
+        </div>
 
-            {/* Live Verified Portfolio Counts */}
-            {hasStats && (
-              <Reveal delayMs={280}>
-                <div className="mt-7 grid grid-cols-3 gap-4 border-t border-[#B76E79]/24 pt-5">
-                  {projectCount > 0 && (
-                    <div>
-                      <p className="font-mono text-[26px] font-medium tabular-nums text-[#E7B8A8]">
-                        {projectCount}
-                      </p>
-                      <p className="mt-1 text-[13px] tracking-[0.02em] text-[#CBBAC0]">
-                        Published Projects
-                      </p>
-                    </div>
-                  )}
-                  {skillsCount > 0 && (
-                    <div>
-                      <p className="font-mono text-[26px] font-medium tabular-nums text-[#E7B8A8]">
-                        {skillsCount}
-                      </p>
-                      <p className="mt-1 text-[13px] tracking-[0.02em] text-[#CBBAC0]">
-                        Tracked Skills
-                      </p>
-                    </div>
-                  )}
-                  {experienceCount > 0 && (
-                    <div>
-                      <p className="font-mono text-[26px] font-medium tabular-nums text-[#E7B8A8]">
-                        {experienceCount}
-                      </p>
-                      <p className="mt-1 text-[13px] tracking-[0.02em] text-[#CBBAC0]">
-                        Experience Records
-                      </p>
-                    </div>
-                  )}
+        {/* Full-Width Balanced At a Glance Counters & Areas of Interest */}
+        <div ref={statsRef} className="mt-12 lg:mt-14">
+          <Reveal variant="up" delayMs={120}>
+            <div className="surface-glass relative overflow-hidden rounded-2xl border border-[#B76E79]/28">
+              {/* Metallic rose-gold top hairline accent */}
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-[#E7B8A8]/65 to-transparent"
+              />
+
+              {hasStats && (
+                <div className="px-6 pt-7 pb-2 sm:px-8">
+                  <div className="flex items-center gap-3">
+                    <span aria-hidden="true" className="h-px w-6 bg-[#D9A0A7]/70" />
+                    <p className="text-[13px] font-medium tracking-[0.12em] text-[#E7B8A8]">
+                      At a Glance
+                    </p>
+                  </div>
                 </div>
-              </Reveal>
-            )}
+              )}
 
-            {/* Editorial Areas of Interest row */}
-            <Reveal delayMs={320}>
-              <div className="mt-6 border-t border-[#B76E79]/24 pt-5">
-                <p className="text-[13px] font-medium tracking-[0.08em] text-[#E7B8A8]">
+              {hasStats && (
+                <div
+                  className={`mt-4 grid grid-cols-1 divide-y divide-[#B76E79]/20 border-t border-[#B76E79]/20 sm:divide-x sm:divide-y-0 ${
+                    liveStats.length === 1
+                      ? 'sm:grid-cols-1'
+                      : liveStats.length === 2
+                        ? 'sm:grid-cols-2'
+                        : 'sm:grid-cols-3'
+                  }`}
+                >
+                  {liveStats.map((stat) => (
+                    <div
+                      key={stat.label}
+                      className="flex flex-col items-center justify-center px-6 py-7 text-center transition-colors duration-300 hover:bg-[#390D20]/28 sm:py-8"
+                    >
+                      <p className="font-mono text-[clamp(2.2rem,3.6vw,3rem)] font-medium leading-none tabular-nums text-[#E7B8A8]">
+                        <LiveCounter
+                          target={stat.value}
+                          isInView={statsInView}
+                          durationMs={stat.durationMs}
+                          delayMs={stat.delayMs}
+                        />
+                      </p>
+                      <p className="mt-2.5 text-[14px] font-medium tracking-[0.03em] text-[#D8C5CB]">
+                        {stat.label}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* Existing Areas of Interest row kept directly below the counters */}
+              <div
+                className={`px-6 py-6 sm:px-8 sm:py-7 ${
+                  hasStats ? 'border-t border-[#B76E79]/22' : ''
+                }`}
+              >
+                <p className="text-[13px] font-medium tracking-[0.1em] text-[#E7B8A8]">
                   Areas of Interest
                 </p>
-                <p className="mt-2 text-[15.5px] leading-[1.72] text-[#F1E5DC]/90">
+                <p className="mt-2.5 text-[15.5px] leading-[1.72] text-[#F1E5DC]/92 sm:text-[16px]">
                   {VERIFIED_AREAS_OF_INTEREST.join(' · ')}
                 </p>
               </div>
-            </Reveal>
-          </div>
+            </div>
+          </Reveal>
         </div>
       </div>
     </section>

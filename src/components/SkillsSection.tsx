@@ -355,7 +355,7 @@ export function SkillsSection({skills}: SkillsSectionProps) {
               onPointerUp={endDrag}
               onPointerCancel={endDrag}
               onPointerLeave={endDrag}
-              className={`-mx-2 flex gap-5 overflow-x-auto px-2 pb-5 pt-3 no-scrollbar focus-visible:rounded-2xl ${
+              className={`-mx-2 flex gap-5 overflow-x-auto px-2 pb-8 pt-5 no-scrollbar focus-visible:rounded-2xl ${
                 isDragging ? 'cursor-grabbing select-none snap-none' : 'cursor-grab snap-x snap-mandatory scroll-smooth'
               }`}
             >
@@ -371,33 +371,36 @@ export function SkillsSection({skills}: SkillsSectionProps) {
                     }`}
                   >
                     <TiltCard
-                      maxTilt={5.2}
-                      liftPx={4}
-                      scaleHover={1.016}
-                      perspective={900}
+                      maxTilt={6.2}
+                      liftPx={8}
+                      scaleHover={1.024}
+                      perspective={860}
                       borderGlow
                       disabled={isDragging}
-                      className="surface-glass group h-[222px] rounded-2xl hover:border-[#E7B8A8]/42"
+                      className="surface-glass skill-bento-card group h-[222px] rounded-2xl hover:border-[#E7B8A8]/55"
                       innerClassName="justify-between p-6"
                     >
+                      {/* Interactive sweeping champagne-rose light sheen */}
+                      <span aria-hidden="true" className="skill-card-sheen-sweep" />
+
                       {/* Top metallic hairline glow */}
                       <span
                         aria-hidden="true"
-                        className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-[#E7B8A8]/65 to-transparent opacity-50 transition-opacity duration-300 group-hover:opacity-100"
+                        className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-[#F8EEE7]/80 to-transparent opacity-55 transition-opacity duration-300 group-hover:opacity-100"
                       />
 
-                      {/* Subtle interior radial rose highlight on hover */}
+                      {/* Subtle interior radial rose highlight drifting with pointer */}
                       <span
                         aria-hidden="true"
-                        className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                        className="skill-card-orb pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full opacity-0"
                         style={{
                           background:
-                            'radial-gradient(circle, rgba(217,160,167,0.22) 0%, transparent 70%)',
+                            'radial-gradient(circle, rgba(231,184,168,0.28) 0%, rgba(183,110,121,0.12) 44%, transparent 72%)',
                         }}
                       />
 
                       {/* Glowing technology badge + index */}
-                      <div className="relative flex items-start justify-between gap-4">
+                      <div className="skill-card-content relative z-20 flex items-start justify-between gap-4">
                         <span className="skill-badge-wrap">
                           <span aria-hidden="true" className="skill-badge-aura" />
                           <span className="skill-badge-box">
@@ -409,17 +412,17 @@ export function SkillsSection({skills}: SkillsSectionProps) {
                             />
                           </span>
                         </span>
-                        <span className="font-mono text-[13px] tabular-nums tracking-[0.08em] text-[#D9A0A7]/70 transition-colors duration-200 group-hover:text-[#E7B8A8]">
+                        <span className="font-mono text-[13px] tabular-nums tracking-[0.08em] text-[#D9A0A7]/70 transition-colors duration-250 group-hover:text-[#F3D9CE]">
                           {String(index + 1).padStart(2, '0')}
                         </span>
                       </div>
 
                       {/* Skill name + clean unboxed category */}
-                      <div className="relative">
-                        <p className="text-[13px] font-medium tracking-[0.03em] text-[#D9A0A7] transition-colors duration-200 group-hover:text-[#E7B8A8]">
+                      <div className="skill-card-content relative z-20">
+                        <p className="text-[13px] font-medium tracking-[0.03em] text-[#D9A0A7] transition-colors duration-250 group-hover:text-[#E7B8A8]">
                           {catMeta.full}
                         </p>
-                        <h3 className="mt-1.5 font-editorial text-[23px] font-semibold leading-[1.15] text-[#F4EAE3] transition-colors duration-200 group-hover:text-[#FBF4EE]">
+                        <h3 className="mt-1.5 font-editorial text-[23px] font-semibold leading-[1.15] text-[#F4EAE3] transition-colors duration-250 group-hover:text-[#FFF8F2]">
                           {skill.name}
                         </h3>
                       </div>
