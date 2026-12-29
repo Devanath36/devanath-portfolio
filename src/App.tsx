@@ -15,6 +15,7 @@ import {ExperienceSection} from './components/ExperienceSection';
 import {Footer} from './components/Footer';
 import {FreelancePopup} from './components/FreelancePopup';
 import {HeroSection} from './components/HeroSection';
+import {IntroPortal} from './components/IntroPortal';
 import {Navbar} from './components/Navbar';
 import {PdfPreviewModal} from './components/PdfPreviewModal';
 import {ProjectDetailModal} from './components/ProjectDetailModal';
@@ -181,6 +182,9 @@ export default function App() {
         certificate={previewCertificate}
         onClose={() => setPreviewCertificate(null)}
       />
+      <ErrorBoundary label="intro-portal" fallback={null}>
+        <IntroPortal />
+      </ErrorBoundary>
     </>
   );
 }

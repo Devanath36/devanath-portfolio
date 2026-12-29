@@ -395,21 +395,24 @@ export function ContactSection({profile, socialLinks}: ContactSectionProps) {
 
       <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12">
         {/* Left: Headline & Premium Glass Contact Cards */}
-        <Reveal variant="left" className="lg:col-span-5">
-          <div className="flex items-center gap-3">
-            <span aria-hidden="true" className="h-px w-8 bg-[#D9A0A7]/70" />
-            <p className="text-[13.5px] font-medium tracking-[0.14em] text-[#E7B8A8]">Connect</p>
-          </div>
-          <h2 className="section-heading-glow mt-3 font-editorial text-[2.25rem] font-semibold leading-[1.06] tracking-[-0.015em] text-[#F1E5DC] sm:text-[2.9rem] lg:text-[3.35rem]">
-            Let’s build something{' '}
-            <span className="italic font-medium text-rose-metallic">remarkable.</span>
-          </h2>
-          <p className="mt-4 max-w-md text-[17px] leading-[1.7] text-[#CBBAC0] sm:text-[18px]">
-            Open to engineering opportunities, AI collaborations, and technical discussions. Send a
-            message or reach out through the public links below.
-          </p>
+        <div className="lg:col-span-5">
+          <Reveal variant="up">
+            <div className="flex items-center gap-3">
+              <span aria-hidden="true" className="h-px w-8 bg-[#D9A0A7]/70" />
+              <p className="text-[13.5px] font-medium tracking-[0.14em] text-[#E7B8A8]">Connect</p>
+            </div>
+            <h2 className="section-heading-glow mt-3 font-editorial text-[2.25rem] font-semibold leading-[1.06] tracking-[-0.015em] text-[#F1E5DC] sm:text-[2.9rem] lg:text-[3.35rem]">
+              Let’s build something{' '}
+              <span className="italic font-medium text-rose-metallic">remarkable.</span>
+            </h2>
+            <p className="mt-4 max-w-md text-[17px] leading-[1.7] text-[#CBBAC0] sm:text-[18px]">
+              Open to engineering opportunities, AI collaborations, and technical discussions. Send a
+              message or reach out through the public links below.
+            </p>
+          </Reveal>
 
-          <div className="mt-7 space-y-3.5">
+          <Reveal variant="up" delayMs={100}>
+            <div className="mt-7 space-y-3.5">
             {/* Direct Email Glass Card */}
             <TiltCard
               maxTilt={2.2}
@@ -511,7 +514,8 @@ export function ContactSection({profile, socialLinks}: ContactSectionProps) {
               </div>
             )}
           </div>
-        </Reveal>
+          </Reveal>
+        </div>
 
         {/* Right: Interactive Contact Form Glass Surface */}
         <Reveal variant="right" delayMs={80} className="lg:col-span-7">

@@ -291,7 +291,7 @@ export function AboutSection({
 
           {/* Right Column: Cinematic Editorial Narrative & Verified Career Highlights */}
           <div className="lg:col-span-7 lg:pl-4">
-            <Reveal variant="right" delayMs={60}>
+            <Reveal variant="up" delayMs={60}>
               <div className="flex items-center gap-3">
                 <span aria-hidden="true" className="h-px w-8 bg-[#D9A0A7]/70" />
                 <p className="text-[13.5px] font-medium tracking-[0.14em] text-[#E7B8A8]">About Me</p>

@@ -1,6 +1,7 @@
 import {ArrowUp, ArrowUpRight, Mail} from 'lucide-react';
 import type {ProfileData, SocialLink} from '../types/portfolio';
 import {BrandLogo} from './BrandLogo';
+import {Reveal} from './MotionPrimitives';
 
 interface FooterProps {
   copyrightLabel: string;
@@ -92,19 +93,21 @@ export function Footer({copyrightLabel, socialLinks, profile}: FooterProps) {
         <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-12 lg:gap-12">
           {/* 1. Brand Identity */}
           <div className="md:col-span-2 lg:col-span-5">
-            <a
-              href="#home"
-              aria-label={`${displayName} — Back to top`}
-              className="inline-flex w-fit items-center rounded-full focus-visible:outline-offset-4"
-            >
-              <BrandLogo label={displayName} variant="full" size="lg" />
-            </a>
-            <p className="mt-3 text-[13.5px] font-medium tracking-[0.09em] text-[#E7B8A8]">
-              {roleLabel}
-            </p>
-            <p className="mt-3 max-w-sm text-[15px] leading-[1.7] text-[#CBBAC0]">
-              {description}
-            </p>
+            <Reveal variant="up">
+              <a
+                href="#home"
+                aria-label={`${displayName} — Back to top`}
+                className="inline-flex w-fit items-center rounded-full focus-visible:outline-offset-4"
+              >
+                <BrandLogo label={displayName} variant="full" size="lg" />
+              </a>
+              <p className="mt-3 text-[13.5px] font-medium tracking-[0.09em] text-[#E7B8A8]">
+                {roleLabel}
+              </p>
+              <p className="mt-3 max-w-sm text-[15px] leading-[1.7] text-[#CBBAC0]">
+                {description}
+              </p>
+            </Reveal>
           </div>
 
           {/* 2. Quick Navigation */}
@@ -112,12 +115,14 @@ export function Footer({copyrightLabel, socialLinks, profile}: FooterProps) {
             aria-label="Footer navigation"
             className="lg:col-span-4"
           >
-            <div className="flex items-center gap-3">
-              <h2 className="text-[13.5px] font-medium tracking-[0.06em] text-[#E7B8A8]">
-                Navigation
-              </h2>
-              <span aria-hidden="true" className="h-px flex-1 max-w-[52px] bg-[#D9A0A7]/35" />
-            </div>
+            <Reveal variant="up">
+              <div className="flex items-center gap-3">
+                <h2 className="text-[13.5px] font-medium tracking-[0.06em] text-[#E7B8A8]">
+                  Navigation
+                </h2>
+                <span aria-hidden="true" className="h-px flex-1 max-w-[52px] bg-[#D9A0A7]/35" />
+              </div>
+            </Reveal>
             <ul className="mt-5 grid grid-cols-2 gap-x-8 gap-y-2.5 text-[14.5px]">
               {FOOTER_NAV_LINKS.map((link) => (
                 <li key={link.href}>
@@ -140,12 +145,14 @@ export function Footer({copyrightLabel, socialLinks, profile}: FooterProps) {
 
           {/* 3. Social Connections (strictly verified links present in project data) */}
           <div className="lg:col-span-3">
-            <div className="flex items-center gap-3">
-              <h2 className="text-[13.5px] font-medium tracking-[0.06em] text-[#E7B8A8]">
-                Connect
-              </h2>
-              <span aria-hidden="true" className="h-px flex-1 max-w-[52px] bg-[#D9A0A7]/35" />
-            </div>
+            <Reveal variant="up" delayMs={80}>
+              <div className="flex items-center gap-3">
+                <h2 className="text-[13.5px] font-medium tracking-[0.06em] text-[#E7B8A8]">
+                  Connect
+                </h2>
+                <span aria-hidden="true" className="h-px flex-1 max-w-[52px] bg-[#D9A0A7]/35" />
+              </div>
+            </Reveal>
 
             {hasVerifiedSocials ? (
               <div className="mt-5 space-y-3">

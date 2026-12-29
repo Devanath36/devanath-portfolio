@@ -557,6 +557,169 @@
   animation: freelanceOrbDrift 9.5s ease-in-out infinite reverse;
 }
 
+@keyframes botFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -7px, 0);
+  }
+}
+
+@keyframes botHeadSway {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-2.5deg);
+  }
+  75% {
+    transform: rotate(2.5deg);
+  }
+}
+
+@keyframes botBlink {
+  0%,
+  90%,
+  96%,
+  100% {
+    transform: scaleY(0);
+    opacity: 0;
+  }
+  93% {
+    transform: scaleY(1);
+    opacity: 0.92;
+  }
+}
+
+@keyframes botParticleDrift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(0.75);
+    opacity: 0.25;
+  }
+  50% {
+    transform: translate3d(var(--px, 6px), var(--py, -10px), 0) scale(1.15);
+    opacity: 0.95;
+  }
+}
+
+@keyframes botBorderSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes botPopoverEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes botMsgEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes botTypingBounce {
+  0%,
+  80%,
+  100% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0.45;
+  }
+  40% {
+    transform: translate3d(0, -4px, 0);
+    opacity: 1;
+  }
+}
+
+@keyframes botNudgeEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(10px, 6px, 0) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.animate-bot-float {
+  animation: botFloat 3.8s ease-in-out infinite;
+}
+
+.animate-bot-head-sway {
+  animation: botHeadSway 6.2s ease-in-out infinite;
+  transform-origin: center 70%;
+}
+
+.animate-bot-blink {
+  animation: botBlink 4.8s ease-in-out infinite;
+  transform-origin: center center;
+}
+
+.animate-bot-border-spin {
+  animation: botBorderSpin 7s linear infinite;
+}
+
+.bot-particle {
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+  background: radial-gradient(circle, #fff3ea 0%, #e7b8a8 52%, transparent 100%);
+  animation: botParticleDrift 3.4s ease-in-out infinite;
+}
+
+.animate-bot-popover {
+  animation: botPopoverEnter 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-bot-msg {
+  animation: botMsgEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-bot-typing-dot {
+  animation: botTypingBounce 1.15s ease-in-out infinite;
+}
+
+.animate-bot-nudge {
+  animation: botNudgeEnter 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-bot-float,
+  .animate-bot-head-sway,
+  .animate-bot-blink,
+  .animate-bot-border-spin,
+  .bot-particle,
+  .animate-bot-popover,
+  .animate-bot-msg,
+  .animate-bot-typing-dot,
+  .animate-bot-nudge {
+    animation: none;
+  }
+  .animate-bot-blink {
+    opacity: 0;
+  }
+}
+
 @keyframes skillCardEnter {
   from {
     opacity: 0;
