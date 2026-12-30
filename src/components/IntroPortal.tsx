@@ -1,7 +1,8 @@
 import gsap from 'gsap';
 import {useCallback, useEffect, useId, useRef, useState} from 'react';
+import {portfolioAudio} from '../lib/audioEngine';
 
-const INTRO_SESSION_KEY = 'portfolio_intro_seen_v1';
+export const INTRO_SESSION_KEY = 'portfolio_intro_seen_v1';
 
 interface Point {
   x: number;
@@ -155,7 +156,7 @@ function buildShatterGeometry(width: number, height: number, isMobile: boolean) 
     const dist = Math.hypot(dx, dy) || 1;
     const nx = dx / dist;
     const ny = dy / dist;
-    const speedBase = isMobile ? 420 : 520;
+    const speedBase = isMobile ? 540 : 680;
     const speed = speedBase * (0.48 + (1 - ringIdx / ringCount) * 0.58 + Math.random() * 0.45);
 
     shards.push({
@@ -198,10 +199,11 @@ function buildShatterGeometry(width: number, height: number, isMobile: boolean) 
 
 interface IntroPortalProps {
   onComplete?: () => void;
+  forceShow?: boolean;
 }
 
-export function IntroPortal({onComplete}: IntroPortalProps) {
-  const [visible, setVisible] = useState<boolean>(() => !hasSeenIntro());
+export function IntroPortal({onComplete, forceShow = false}: IntroPortalProps) {
+  const [visible, setVisible] = useState<boolean>(() => forceShow || !hasSeenIntro());
   const [phase, setPhase] = useState<'idle' | 'cracking' | 'shattering'>('idle');
 
   const rootRef = useRef<HTMLDivElement>(null);
@@ -248,9 +250,10 @@ export function IntroPortal({onComplete}: IntroPortalProps) {
     onComplete?.();
   }, [cleanupAll, onComplete]);
 
-  // Lock page scroll while intro is active & ensure cleanup on unmount
+  // Lock page scroll while intro is active, preload glass-break sound & ensure cleanup on unmount
   useEffect(() => {
     if (!visible) return;
+    void portfolioAudio.preloadGlassBreak();
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
@@ -390,11 +393,16 @@ export function IntroPortal({onComplete}: IntroPortalProps) {
   }, [visible, finishIntro]);
 
   const handleEnter = useCallback(() => {
-    if (phase !== 'idle' || finishingRef.current) return;
+    if (phaseRef.current !== 'idle' || phase !== 'idle' || finishingRef.current) return;
+    phaseRef.current = 'cracking';
 
     const prefersReduced =
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Synchronize the sharp 1.0s glass-shattering impact directly to the 0.12s visual shatter frame.
+    const SHATTER_AT_SEC = 0.12;
+    portfolioAudio.playGlassBreak(prefersReduced ? 0 : SHATTER_AT_SEC, 0.65);
 
     if (prefersReduced) {
       if (rootRef.current) {
@@ -410,7 +418,6 @@ export function IntroPortal({onComplete}: IntroPortalProps) {
       return;
     }
 
-    phaseRef.current = 'cracking';
     window.cancelAnimationFrame(particleRafRef.current);
     setPhase('cracking');
 
@@ -437,19 +444,19 @@ export function IntroPortal({onComplete}: IntroPortalProps) {
     const tl = gsap.timeline();
     tlRef.current = tl;
 
-    // Step 1: Illuminate DN logo & fade text cleanly
+    // Step 1: Brief sharp illumination & clean text fade right into the impact
     tl.to(logoWrapRef.current, {
-      scale: 1.14,
-      filter: 'brightness(1.65) drop-shadow(0 0 42px rgba(248, 238, 231, 0.85))',
-      duration: 0.24,
+      scale: 1.12,
+      filter: 'brightness(1.75) drop-shadow(0 0 46px rgba(248, 238, 231, 0.9))',
+      duration: 0.12,
       ease: 'power2.out',
     });
     tl.to(
       contentRef.current,
       {
         opacity: 0,
-        y: -12,
-        duration: 0.22,
+        y: -10,
+        duration: 0.12,
         ease: 'power2.in',
       },
       0
@@ -457,31 +464,31 @@ export function IntroPortal({onComplete}: IntroPortalProps) {
     if (flashRef.current) {
       tl.fromTo(
         flashRef.current,
-        {opacity: 0, scale: 0.3},
-        {opacity: 0.88, scale: 1.4, duration: 0.26, ease: 'power2.out'},
-        0.06
+        {opacity: 0, scale: 0.35},
+        {opacity: 0.92, scale: 1.5, duration: 0.13, ease: 'power2.out'},
+        0.04
       );
       tl.to(
         flashRef.current,
-        {opacity: 0, scale: 2.2, duration: 0.42, ease: 'power2.in'},
-        0.32
+        {opacity: 0, scale: 2.3, duration: 0.3, ease: 'power2.in'},
+        0.17
       );
     }
 
-    // Step 2: Spread glowing glass cracks from center
+    // Step 2: Razor-sharp cracks snap outward instantaneously right as impact hits
     const crackProgress = {value: 0};
     tl.to(
       crackProgress,
       {
         value: 1,
-        duration: 0.44,
-        ease: 'power2.out',
+        duration: 0.11,
+        ease: 'power3.out',
         onUpdate: () => {
           ctx.clearRect(0, 0, w, h);
           const p = crackProgress.value;
           for (const seg of crackSegments) {
-            if (p < seg.order * 0.65) continue;
-            const localT = Math.min(1, (p - seg.order * 0.65) / 0.35);
+            if (p < seg.order * 0.55) continue;
+            const localT = Math.min(1, (p - seg.order * 0.55) / 0.45);
             const ex = seg.x1 + (seg.x2 - seg.x1) * localT;
             const ey = seg.y1 + (seg.y2 - seg.y1) * localT;
 
@@ -509,10 +516,10 @@ export function IntroPortal({onComplete}: IntroPortalProps) {
           }
         },
       },
-      0.16
+      0.01
     );
 
-    // Step 3: Shatter into 3D perspective glass fragments & reveal homepage
+    // Step 3: Shatter into 3D perspective glass fragments & reveal homepage (~1.0s total)
     tl.add(() => {
       setPhase('shattering');
       if (backdropRef.current) {
@@ -522,7 +529,7 @@ export function IntroPortal({onComplete}: IntroPortalProps) {
         gsap.to(logoWrapRef.current, {
           opacity: 0,
           scale: 1.55,
-          duration: 0.32,
+          duration: 0.24,
           ease: 'power2.in',
         });
       }
@@ -531,8 +538,8 @@ export function IntroPortal({onComplete}: IntroPortalProps) {
 
       const startTime = performance.now();
       let lastTime = startTime;
-      const totalMs = isMobile ? 980 : 1220;
-      const gravity = isMobile ? 480 : 540;
+      const totalMs = isMobile ? 860 : 880;
+      const gravity = isMobile ? 640 : 720;
 
       const drawShards = (now: number) => {
         const dt = Math.min((now - lastTime) / 1000, 0.04);
@@ -620,7 +627,7 @@ export function IntroPortal({onComplete}: IntroPortalProps) {
       };
 
       rafRef.current = window.requestAnimationFrame(drawShards);
-    }, 0.54);
+    }, SHATTER_AT_SEC);
   }, [phase, finishIntro]);
 
   if (!visible) return null;

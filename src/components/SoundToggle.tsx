@@ -30,7 +30,9 @@ export function SoundToggle() {
 
   useEffect(() => {
     return () => {
-      portfolioAudio.dispose();
+      if (portfolioAudio.isEnabled()) {
+        portfolioAudio.setEnabled(false);
+      }
     };
   }, []);
 

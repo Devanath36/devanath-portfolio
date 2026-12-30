@@ -1,4 +1,4 @@
-import {ArrowUp, ArrowUpRight, Mail} from 'lucide-react';
+import {ArrowUp, ArrowUpRight, Mail, RotateCcw} from 'lucide-react';
 import type {ProfileData, SocialLink} from '../types/portfolio';
 import {BrandLogo} from './BrandLogo';
 import {Reveal} from './MotionPrimitives';
@@ -7,6 +7,7 @@ interface FooterProps {
   copyrightLabel: string;
   socialLinks: SocialLink[];
   profile: ProfileData;
+  onReplayIntro?: () => void;
 }
 
 const FOOTER_NAV_LINKS: Array<{label: string; href: string; isExternal?: boolean}> = [
@@ -61,7 +62,7 @@ function renderSocialIcon(link: SocialLink) {
   return <ArrowUpRight className="h-[18px] w-[18px]" aria-hidden="true" />;
 }
 
-export function Footer({copyrightLabel, socialLinks, profile}: FooterProps) {
+export function Footer({copyrightLabel, socialLinks, profile, onReplayIntro}: FooterProps) {
   const displayName = profile.fullName || copyrightLabel;
   const roleLabel = profile.role || 'Futuristic AI Developer';
   const description =
@@ -222,6 +223,19 @@ export function Footer({copyrightLabel, socialLinks, profile}: FooterProps) {
 
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
             <p className="text-[#CBBAC0]">Designed &amp; Built with passion.</p>
+            {onReplayIntro && (
+              <button
+                type="button"
+                onClick={onReplayIntro}
+                className="group inline-flex cursor-pointer items-center gap-1.5 text-[13px] font-medium text-[#D9A0A7] transition-colors duration-200 hover:text-[#F8EEE7] whitespace-nowrap"
+              >
+                <RotateCcw
+                  className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-rotate-45"
+                  aria-hidden="true"
+                />
+                <span>Replay Intro</span>
+              </button>
+            )}
             <a
               href="#home"
               className="group inline-flex items-center gap-1.5 text-[13px] font-medium text-[#E7B8A8] transition-colors duration-200 hover:text-[#F8EEE7] whitespace-nowrap"

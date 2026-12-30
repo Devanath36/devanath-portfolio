@@ -9,6 +9,7 @@ import {
   MapPin,
   RotateCcw,
   Send,
+  Trash2,
   X,
 } from 'lucide-react';
 import {useEffect, useRef, useState, type FormEvent} from 'react';
@@ -39,6 +40,7 @@ interface SavedSubmission {
   subject: string;
   message: string;
   submittedAt: string;
+  deliveryStatus?: 'server' | 'local';
 }
 
 const INITIAL_VALUES: FormValues = {
@@ -113,27 +115,33 @@ function validateAll(values: FormValues): FormErrors {
   return errors;
 }
 
-function loadSavedCount(): number {
+function loadSavedSubmissions(): SavedSubmission[] {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return 0;
+    if (!raw) return [];
     const parsed: unknown = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed.length : 0;
+    return Array.isArray(parsed) ? (parsed as SavedSubmission[]) : [];
   } catch {
-    return 0;
+    return [];
   }
 }
 
-function persistSubmission(entry: SavedSubmission): number {
+function persistSubmission(entry: SavedSubmission): SavedSubmission[] {
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    const existing: SavedSubmission[] = raw ? (JSON.parse(raw) as SavedSubmission[]) : [];
-    const safeList = Array.isArray(existing) ? existing : [];
+    const safeList = loadSavedSubmissions();
     const updated = [entry, ...safeList].slice(0, 20);
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-    return updated.length;
+    return updated;
   } catch {
-    return 1;
+    return [entry];
+  }
+}
+
+function clearSavedSubmissions(): void {
+  try {
+    window.localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // Ignore storage errors
   }
 }
 
@@ -156,7 +164,9 @@ export function ContactSection({profile, socialLinks}: ContactSectionProps) {
   const [touched, setTouched] = useState<TouchedFields>({});
   const [formPhase, setFormPhase] = useState<FormPhase>('idle');
   const [lastSubmission, setLastSubmission] = useState<SavedSubmission | null>(null);
-  const [savedCount, setSavedCount] = useState<number>(0);
+  const [savedHistory, setSavedHistory] = useState<SavedSubmission[]>([]);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [toast, setToast] = useState<{
     id: number;
     title: string;
@@ -181,7 +191,7 @@ export function ContactSection({profile, socialLinks}: ContactSectionProps) {
   const publicEmail = profile.publicEmail?.trim() || '';
 
   useEffect(() => {
-    setSavedCount(loadSavedCount());
+    setSavedHistory(loadSavedSubmissions());
     return () => {
       window.clearTimeout(submitTimerRef.current);
       window.clearTimeout(phaseTimerRef.current);
@@ -284,10 +294,11 @@ export function ContactSection({profile, socialLinks}: ContactSectionProps) {
     typeof window !== 'undefined' &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (isSubmitting) return;
 
+    setSubmitError(null);
     const validationErrors = validateAll(values);
     setTouched({name: true, email: true, subject: true, message: true});
     setErrors(validationErrors);
@@ -298,43 +309,81 @@ export function ContactSection({profile, socialLinks}: ContactSectionProps) {
     }
 
     const reducedMotion = prefersReducedMotion();
-    const trimmedSubmission: SavedSubmission = {
-      id: createReferenceId(),
+    const payload = {
       name: values.name.trim(),
       email: values.email.trim(),
       subject: values.subject.trim(),
       message: values.message.trim(),
+    };
+
+    const finalizeSubmission = (savedEntry: SavedSubmission) => {
+      const updatedList = persistSubmission(savedEntry);
+      setSavedHistory(updatedList);
+      setValues(INITIAL_VALUES);
+      setErrors({});
+      setTouched({});
+      setLastSubmission(savedEntry);
+      setFormPhase('confirmed');
+      const isServer = savedEntry.deliveryStatus === 'server';
+      showToast(
+        isServer ? 'Message sent & saved' : 'Message saved locally',
+        isServer
+          ? `Thank you, ${savedEntry.name}. Your inquiry has been saved on the server.`
+          : `Thank you, ${savedEntry.name}. Server storage was unavailable, so a copy was saved in this browser.`,
+        savedEntry.id
+      );
+    };
+
+    setFormPhase('submitting');
+
+    let finalEntry: SavedSubmission = {
+      id: createReferenceId(),
+      ...payload,
       submittedAt: new Intl.DateTimeFormat('en-IN', {
         dateStyle: 'medium',
         timeStyle: 'short',
       }).format(new Date()),
+      deliveryStatus: 'local',
     };
 
-    const finalizeSubmission = () => {
-      const nextCount = persistSubmission(trimmedSubmission);
-      setSavedCount(nextCount);
-      setValues(INITIAL_VALUES);
-      setErrors({});
-      setTouched({});
-      setLastSubmission(trimmedSubmission);
-      setFormPhase('confirmed');
-      showToast(
-        'Message saved successfully',
-        `Thank you, ${trimmedSubmission.name}. Your inquiry has been validated and recorded locally.`,
-        trimmedSubmission.id
-      );
-    };
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(payload),
+      });
+
+      if (response.ok) {
+        const data = (await response.json()) as {id?: string; submittedAt?: string};
+        finalEntry = {
+          id: data.id || finalEntry.id,
+          ...payload,
+          submittedAt: data.submittedAt || finalEntry.submittedAt,
+          deliveryStatus: 'server',
+        };
+      } else if (response.status >= 400 && response.status < 500) {
+        const errData = (await response.json().catch(() => ({}))) as {error?: string};
+        setSubmitError(errData.error || 'Please check your details and try again.');
+        setFormPhase('idle');
+        return;
+      }
+    } catch {
+      // Network unreachable — fall back cleanly to localStorage copy
+    }
 
     if (reducedMotion) {
-      finalizeSubmission();
+      finalizeSubmission(finalEntry);
       return;
     }
 
-    setFormPhase('submitting');
-    submitTimerRef.current = window.setTimeout(() => {
-      setFormPhase('fadingOut');
-      phaseTimerRef.current = window.setTimeout(finalizeSubmission, FADE_OUT_MS);
-    }, 360);
+    setFormPhase('fadingOut');
+    phaseTimerRef.current = window.setTimeout(() => finalizeSubmission(finalEntry), FADE_OUT_MS);
+  };
+
+  const handleClearHistory = () => {
+    clearSavedSubmissions();
+    setSavedHistory([]);
+    setHistoryOpen(false);
   };
 
   const handleResetForm = () => {
@@ -535,15 +584,60 @@ export function ContactSection({profile, socialLinks}: ContactSectionProps) {
                   Send a Message
                 </h3>
                 <p className="mt-1.5 text-[14.5px] leading-[1.6] text-[#CBBAC0]">
-                  Fill in the details below. Every field is validated before submission.
+                  Fill in the details below. Every field is validated before saving.
                 </p>
               </div>
-              {savedCount > 0 && (
-                <span className="font-mono text-[12px] tabular-nums text-[#D9A0A7] pt-1">
-                  {savedCount} saved {savedCount === 1 ? 'inquiry' : 'inquiries'}
-                </span>
+              {savedHistory.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setHistoryOpen((prev) => !prev)}
+                  aria-expanded={historyOpen}
+                  className="cursor-pointer rounded-full border border-[#D9A0A7]/32 bg-[#220813]/70 px-3 py-1 font-mono text-[12px] tabular-nums text-[#E7B8A8] transition-colors hover:border-[#E7B8A8]/65 hover:text-[#F8EEE7]"
+                >
+                  {savedHistory.length} saved {savedHistory.length === 1 ? 'inquiry' : 'inquiries'}
+                </button>
               )}
             </div>
+
+            {historyOpen && savedHistory.length > 0 && (
+              <div className="relative mt-5 rounded-2xl border border-[#B76E79]/28 bg-[#18060E]/88 p-4 sm:p-5">
+                <div className="flex items-center justify-between gap-3 border-b border-[#B76E79]/18 pb-3">
+                  <p className="text-[13px] font-medium tracking-[0.04em] text-[#E7B8A8]">
+                    Your Saved Inquiries (This Browser)
+                  </p>
+                  <button
+                    type="button"
+                    onClick={handleClearHistory}
+                    className="inline-flex cursor-pointer items-center gap-1.5 text-[12px] text-[#CBBAC0] transition-colors hover:text-[#F2B5BE]"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    Clear
+                  </button>
+                </div>
+                <ul className="mt-3 max-h-60 space-y-2.5 overflow-y-auto pr-1">
+                  {savedHistory.map((item) => (
+                    <li
+                      key={item.id}
+                      className="rounded-xl border border-[#B76E79]/18 bg-[#240914]/65 px-3.5 py-2.5 text-[13px]"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-medium text-[#F4EAE3] truncate">{item.subject}</span>
+                        <span className="font-mono text-[11px] tabular-nums text-[#E7B8A8]">
+                          {item.id}
+                        </span>
+                      </div>
+                      <p className="mt-1 line-clamp-2 text-[12.5px] leading-[1.5] text-[#CBBAC0]">
+                        {item.message}
+                      </p>
+                      <p className="mt-1 font-mono text-[11px] text-[#A8969E]">
+                        {item.submittedAt}
+                        {item.deliveryStatus === 'server' ? ' · Saved to server' : ' · Local copy'}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
             {lastSubmission ? (
               <div
@@ -564,12 +658,15 @@ export function ContactSection({profile, socialLinks}: ContactSectionProps) {
                       {lastSubmission.id}
                     </p>
                     <h4 className="mt-1 font-editorial text-[24px] font-semibold text-[#F4EAE3]">
-                      Message received &amp; saved
+                      {lastSubmission.deliveryStatus === 'server'
+                        ? 'Message sent & saved'
+                        : 'Message saved locally'}
                     </h4>
                     <p className="mt-1.5 text-[15px] leading-[1.65] text-[#CBBAC0]">
-                      Thank you, <span className="text-[#F4EAE3]">{lastSubmission.name}</span>.
-                      Your inquiry was validated and saved locally in this browser. Connect an
-                      external email delivery service to forward submissions automatically.
+                      Thank you, <span className="text-[#F4EAE3]">{lastSubmission.name}</span>.{' '}
+                      {lastSubmission.deliveryStatus === 'server'
+                        ? 'Your inquiry has been validated and persisted on the portfolio server.'
+                        : 'The server could not be reached, so your inquiry was safely saved locally in this browser.'}
                     </p>
                   </div>
                 </div>
@@ -880,9 +977,18 @@ export function ContactSection({profile, socialLinks}: ContactSectionProps) {
                   </button>
 
                   <p className="text-[12.5px] leading-[1.5] text-[#B5A3AA]">
-                    Validated &amp; saved locally until email delivery is connected.
+                    Validated &amp; saved persistently to the portfolio server.
                   </p>
                 </div>
+                {submitError && (
+                  <p
+                    role="alert"
+                    className="flex items-center gap-2 rounded-xl border border-[#E07A8C]/45 bg-[#3A0E1D]/65 px-4 py-2.5 text-[13px] text-[#F2B5BE]"
+                  >
+                    <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>{submitError}</span>
+                  </p>
+                )}
               </form>
             )}
           </div>

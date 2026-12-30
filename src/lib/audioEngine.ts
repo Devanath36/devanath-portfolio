@@ -9,12 +9,24 @@ interface AmbientNodes {
   gains: GainNode[];
 }
 
+const GLASS_BREAK_AUDIO_URL = '/assets/aistudio/dragon-studio-glass-breaking-504033_b5af69b5.mp3';
+// Measured waveform of dragon-studio-glass-breaking-504033.mp3:
+// 0.00-0.082s is dead silence; peak impact lands sharply at ~0.088s;
+// main shattering burst + cascading shard tail completes cleanly by ~1.082s.
+const GLASS_BREAK_OFFSET_SEC = 0.082;
+const GLASS_BREAK_DURATION_SEC = 1.0;
+
 class PortfolioAudioEngine {
   private ctx: AudioContext | null = null;
   private ambient: AmbientNodes | null = null;
   private enabled = false;
   private fadeTimer: number | null = null;
   private lastClickAt = 0;
+  private glassBreakBuffer: AudioBuffer | null = null;
+  private glassBreakLoading: Promise<AudioBuffer | null> | null = null;
+  private activeGlassSource: AudioBufferSourceNode | null = null;
+  private activeGlassHtmlAudio: HTMLAudioElement | null = null;
+  private activeGlassStopTimer: number | null = null;
 
   private ensureContext(): AudioContext | null {
     if (typeof window === 'undefined') return null;
@@ -56,6 +68,158 @@ class PortfolioAudioEngine {
     }
 
     return this.enabled;
+  }
+
+  public preloadGlassBreak(): Promise<AudioBuffer | null> {
+    if (typeof window === 'undefined') return Promise.resolve(null);
+    if (this.glassBreakBuffer) return Promise.resolve(this.glassBreakBuffer);
+    if (this.glassBreakLoading) return this.glassBreakLoading;
+
+    this.glassBreakLoading = fetch(GLASS_BREAK_AUDIO_URL)
+      .then((res) => (res.ok ? res.arrayBuffer() : null))
+      .then(async (arrayBuf) => {
+        if (!arrayBuf) return null;
+        const AudioCtx =
+          window.AudioContext ||
+          (window as unknown as {webkitAudioContext?: typeof AudioContext}).webkitAudioContext;
+        if (!AudioCtx) return null;
+        if (!this.ctx) {
+          this.ctx = new AudioCtx();
+        }
+        const decoded = await this.ctx.decodeAudioData(arrayBuf.slice(0));
+        this.glassBreakBuffer = decoded;
+        return decoded;
+      })
+      .catch(() => null)
+      .finally(() => {
+        this.glassBreakLoading = null;
+      });
+
+    return this.glassBreakLoading;
+  }
+
+  public playGlassBreak(delaySec = 0.12, volume = 0.65): void {
+    if (typeof window === 'undefined') return;
+    const clampedVolume = Math.max(0, Math.min(1, volume));
+
+    // Prevent overlapping or repeated playback
+    this.stopGlassBreak();
+
+    // Sample-accurate Web Audio buffer playback trimmed to the sharp 1.0s main impact
+    if (this.glassBreakBuffer) {
+      const wasSuspended = !this.ctx || this.ctx.state !== 'running';
+      const ctx = this.ensureContext();
+      if (ctx) {
+        try {
+          const source = ctx.createBufferSource();
+          const gain = ctx.createGain();
+          // Compensate when audio hardware is waking from suspended state so impact stays locked
+          const effectiveDelay = wasSuspended
+            ? Math.max(0, delaySec - 0.045)
+            : Math.max(0, delaySec);
+          const startAt = ctx.currentTime + effectiveDelay;
+          const safeOffset = Math.min(
+            GLASS_BREAK_OFFSET_SEC,
+            Math.max(0, this.glassBreakBuffer.duration - 0.1)
+          );
+          const safeDuration = Math.min(
+            GLASS_BREAK_DURATION_SEC,
+            Math.max(0.1, this.glassBreakBuffer.duration - safeOffset)
+          );
+          const fadeStart = startAt + Math.max(0, safeDuration - 0.14);
+
+          source.buffer = this.glassBreakBuffer;
+          source.loop = false;
+          // Preserve instant razor-sharp transient while preventing digital DC click
+          gain.gain.setValueAtTime(0.0001, startAt);
+          gain.gain.linearRampToValueAtTime(clampedVolume, startAt + 0.002);
+          gain.gain.setValueAtTime(clampedVolume, fadeStart);
+          gain.gain.exponentialRampToValueAtTime(0.0001, startAt + safeDuration);
+
+          source.connect(gain);
+          gain.connect(ctx.destination);
+          source.onended = () => {
+            if (this.activeGlassSource === source) {
+              this.activeGlassSource = null;
+            }
+            try {
+              gain.disconnect();
+            } catch {
+              // Ignore disconnect errors.
+            }
+          };
+
+          source.start(startAt, safeOffset, safeDuration);
+          this.activeGlassSource = source;
+          return;
+        } catch {
+          // Fall through to HTMLAudioElement fallback
+        }
+      }
+    }
+
+    // Immediate fallback if clicked before Web Audio decoding completes
+    try {
+      const audio = new Audio(GLASS_BREAK_AUDIO_URL);
+      audio.volume = clampedVolume;
+      audio.loop = false;
+      audio.preload = 'auto';
+      const applyOffset = () => {
+        try {
+          if (audio.currentTime < GLASS_BREAK_OFFSET_SEC - 0.01) {
+            audio.currentTime = GLASS_BREAK_OFFSET_SEC;
+          }
+        } catch {
+          // Ignore seek errors on locked streams
+        }
+      };
+      if (audio.readyState >= 1) {
+        applyOffset();
+      } else {
+        audio.addEventListener('loadedmetadata', applyOffset, {once: true});
+      }
+      this.activeGlassHtmlAudio = audio;
+      audio.onended = () => {
+        if (this.activeGlassHtmlAudio === audio) {
+          this.stopGlassBreak();
+        }
+      };
+      this.activeGlassStopTimer = window.setTimeout(() => {
+        if (this.activeGlassHtmlAudio === audio) {
+          this.stopGlassBreak();
+        }
+      }, Math.round(GLASS_BREAK_DURATION_SEC * 1000) + 40);
+      void audio.play().catch(() => {
+        this.stopGlassBreak();
+      });
+    } catch {
+      // Ignore audio creation errors
+    }
+  }
+
+  public stopGlassBreak(): void {
+    if (this.activeGlassStopTimer !== null) {
+      window.clearTimeout(this.activeGlassStopTimer);
+      this.activeGlassStopTimer = null;
+    }
+    if (this.activeGlassSource) {
+      try {
+        this.activeGlassSource.stop();
+        this.activeGlassSource.disconnect();
+      } catch {
+        // Ignore already-stopped source
+      }
+      this.activeGlassSource = null;
+    }
+    if (this.activeGlassHtmlAudio) {
+      try {
+        this.activeGlassHtmlAudio.pause();
+        this.activeGlassHtmlAudio.currentTime = 0;
+      } catch {
+        // Ignore pause errors
+      }
+      this.activeGlassHtmlAudio = null;
+    }
   }
 
   private startAmbient(ctx: AudioContext): void {
@@ -265,6 +429,7 @@ class PortfolioAudioEngine {
 
   public dispose(): void {
     this.enabled = false;
+    this.stopGlassBreak();
     if (this.fadeTimer !== null) {
       window.clearTimeout(this.fadeTimer);
       this.fadeTimer = null;

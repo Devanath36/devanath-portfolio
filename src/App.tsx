@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import {useEffect, useMemo, useState} from 'react';
+import {useCallback, useEffect, useMemo, useState} from 'react';
 import {AboutSection} from './components/AboutSection';
 import {AchievementsSection} from './components/AchievementsSection';
 import {AmbientBackdrop} from './components/AmbientBackdrop';
@@ -15,7 +15,7 @@ import {ExperienceSection} from './components/ExperienceSection';
 import {Footer} from './components/Footer';
 import {FreelancePopup} from './components/FreelancePopup';
 import {HeroSection} from './components/HeroSection';
-import {IntroPortal} from './components/IntroPortal';
+import {INTRO_SESSION_KEY, IntroPortal} from './components/IntroPortal';
 import {Navbar} from './components/Navbar';
 import {PdfPreviewModal} from './components/PdfPreviewModal';
 import {ProjectDetailModal} from './components/ProjectDetailModal';
@@ -34,6 +34,17 @@ import type {CertificateItem, ProjectItem} from './types/portfolio';
 export default function App() {
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
   const [previewCertificate, setPreviewCertificate] = useState<CertificateItem | null>(null);
+  const [introReplayCount, setIntroReplayCount] = useState(0);
+
+  const handleReplayIntro = useCallback(() => {
+    try {
+      window.sessionStorage.removeItem(INTRO_SESSION_KEY);
+    } catch {
+      // Ignore storage privacy restrictions
+    }
+    window.scrollTo({top: 0, behavior: 'auto'});
+    setIntroReplayCount((prev) => prev + 1);
+  }, []);
 
   const publicData = INITIAL_VERIFIED_SNAPSHOT;
   const activeProfile = publicData.profile ?? VERIFIED_PROFILE;
@@ -170,6 +181,7 @@ export default function App() {
           copyrightLabel={activeSettings.copyrightLabel}
           socialLinks={publicData.socialLinks}
           profile={activeProfile}
+          onReplayIntro={handleReplayIntro}
         />
         <FreelancePopup settings={activeSettings} />
       </div>
@@ -183,7 +195,7 @@ export default function App() {
         onClose={() => setPreviewCertificate(null)}
       />
       <ErrorBoundary label="intro-portal" fallback={null}>
-        <IntroPortal />
+        <IntroPortal key={introReplayCount} forceShow={introReplayCount > 0} />
       </ErrorBoundary>
     </>
   );
