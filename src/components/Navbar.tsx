@@ -2,6 +2,7 @@ import {Menu, X} from 'lucide-react';
 import {useEffect, useMemo, useState} from 'react';
 import type {SiteSettings} from '../types/portfolio';
 import {BrandLogo} from './BrandLogo';
+import {SoundToggle} from './SoundToggle';
 
 export interface NavVisibility {
   hasWhatIDo: boolean;
@@ -217,8 +218,9 @@ export function Navbar({brandLabel, settings, visibility}: NavbarProps) {
           })}
         </nav>
 
-        {/* Zone 3: Prominent Contact Me CTA & Responsive Mobile Menu Trigger (< xl) */}
-        <div className="flex items-center gap-2.5 shrink-0">
+        {/* Zone 3: Subtle Sound Toggle, Prominent Contact Me CTA & Responsive Mobile Menu Trigger (< xl) */}
+        <div className="flex items-center gap-2 shrink-0">
+          <SoundToggle />
           {settings.showContact !== false && (
             <a
               href="#contact"

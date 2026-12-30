@@ -29,11 +29,15 @@ function ProjectThumbnail({project}: {project: ProjectItem}) {
         decoding="async"
         referrerPolicy="no-referrer"
         onError={() => setFailed(true)}
-        className="h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.045]"
+        className="h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.06]"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#190710]/70 to-transparent"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#190710]/80 via-[#190710]/25 to-transparent"
+      />
+      <div
+        aria-hidden="true"
+        className="project-card-media-glint pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#E7B8A8]/55 to-transparent opacity-0"
       />
     </div>
   );
@@ -141,29 +145,39 @@ export function ProjectsSection({projects, onSelectProject}: ProjectsSectionProp
             const shotCount = project.screenshots?.length ?? 0;
             const stack = project.primaryStack ?? [];
             return (
-              <Reveal key={project.id} variant="scale" delayMs={index * 80}>
+              <Reveal key={project.id} variant="scale" delayMs={index * 80} className="h-full">
                 <TiltCard
-                  maxTilt={3.8}
-                  liftPx={5}
-                  scaleHover={1.014}
-                  perspective={960}
+                  maxTilt={5.8}
+                  liftPx={8}
+                  scaleHover={1.022}
+                  perspective={860}
                   borderGlow
                   onClick={() => onSelectProject(project)}
-                  className="surface-glass group flex h-full cursor-pointer flex-col rounded-2xl hover:border-[#D9A0A7]/38"
+                  className="surface-glass project-tilt-card group flex h-full cursor-pointer flex-col rounded-2xl hover:border-[#E7B8A8]/55"
                 >
+                  <span
+                    aria-hidden="true"
+                    className="project-card-topline pointer-events-none absolute inset-x-8 top-0 z-20 h-px bg-gradient-to-r from-transparent via-[#F8EEE7]/65 to-transparent opacity-30"
+                  />
+                  <span aria-hidden="true" className="project-card-sheen-sweep" />
+                  <span
+                    aria-hidden="true"
+                    className="project-card-orb pointer-events-none absolute -bottom-16 -right-12 z-0 h-44 w-44 rounded-full bg-[radial-gradient(circle,rgba(231,184,168,0.22)_0%,rgba(183,110,121,0.12)_42%,transparent_72%)] opacity-0 blur-2xl"
+                  />
+
                   <button
                     type="button"
                     onClick={(event) => {
                       event.stopPropagation();
                       onSelectProject(project);
                     }}
-                    className="block w-full overflow-hidden rounded-t-2xl text-left focus-visible:outline-offset-[-2px]"
+                    className="relative z-10 block w-full overflow-hidden rounded-t-2xl text-left focus-visible:outline-offset-[-2px]"
                     aria-label={`View case study for ${project.title}`}
                   >
                     <ProjectThumbnail project={project} />
                   </button>
 
-                  <div className="flex flex-1 flex-col p-5 sm:p-6">
+                  <div className="project-card-content relative z-10 flex flex-1 flex-col p-5 sm:p-6">
                     <div className="flex flex-wrap items-baseline justify-between gap-4 text-[13.5px]">
                       <p className="text-[#D9A0A7] tracking-[0.02em]">
                         <span>{project.category}</span>
